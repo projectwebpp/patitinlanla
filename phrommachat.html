@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="ระบบพยากรณ์ดวงชะตาตามตำราพรหมชาติ ๑๒ ฐาน พร้อมวงล้อภาพประกอบเคลื่อนไหว คำนวณอัตโนมัติจากวันเดือนปีเกิดและเพศ" />
+  <title>ตำราพรหมชาติ ๑๒ ฐาน | ระบบคำนวณดวงชะตาไทยโบราณอัตโนมัติ</title>
+
+  <!-- Thai Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif Thai"', 'Georgia', 'serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#070A12',
+              900: '#0B101D',
+              850: '#101729',
+              800: '#162038',
+            },
+            gold: {
+              200: '#FEF08A',
+              300: '#FDE047',
+              400: '#FACC15',
+              500: '#D4AF37',
+              600: '#B5891C',
+              700: '#8A630F',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', system-ui, sans-serif;
+      background-color: #070A12;
+      color: #F3F4F6;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%),
+        radial-gradient(circle at 15% 40%, rgba(56, 189, 248, 0.06), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(212, 175, 55, 0.07), transparent 45%);
+      min-height: 100vh;
+    }
+
+    .font-serif-thai {
+      font-family: 'Noto Serif Thai', serif;
+    }
+
+    /* Subtle Thai sacred lattice background texture */
+    .bg-thai-grid {
+      background-image: radial-gradient(rgba(212, 175, 55, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(16, 23, 41, 0.88) 0%, rgba(10, 14, 26, 0.94) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(18px);
+    }
+
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+    }
+
+    /* Custom Select / Input styling */
+    .sacred-input {
+      background-color: rgba(7, 10, 18, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: #F9FAFB;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sacred-input:focus {
+      outline: none;
+      border-color: #FACC15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+    }
+
+    /* === WHEEL BLINKING & HIGHLIGHT ANIMATIONS === */
+    @keyframes targetSectorBlink {
+      0%, 100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 14px var(--target-glow, rgba(250, 204, 21, 0.85)));
+      }
+      50% {
+        opacity: 0.48;
+        filter: drop-shadow(0 0 4px var(--target-glow, rgba(250, 204, 21, 0.3)));
+      }
+    }
+
+    @keyframes beaconRipple {
+      0% {
+        r: 8;
+        opacity: 0.95;
+        stroke-width: 3.5;
+      }
+      100% {
+        r: 36;
+        opacity: 0;
+        stroke-width: 0.5;
+      }
+    }
+
+    @keyframes beaconCoreBlink {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.38);
+        opacity: 0.45;
+      }
+    }
+
+    @keyframes outerRingSpin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes outerRingSpinReverse {
+      from {
+        transform: rotate(360deg);
+      }
+      to {
+        transform: rotate(0deg);
+      }
+    }
+
+    @keyframes stepPulse {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.8; }
+    }
+
+    .wheel-spin-slow {
+      transform-origin: 300px 300px;
+      animation: outerRingSpin 90s linear infinite;
+    }
+
+    .wheel-spin-reverse {
+      transform-origin: 300px 300px;
+      animation: outerRingSpinReverse 65s linear infinite;
+    }
+
+    .sector-target-blink {
+      animation: targetSectorBlink 1.15s ease-in-out infinite;
+    }
+
+    .beacon-ripple-1 {
+      animation: beaconRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .beacon-ripple-2 {
+      animation: beaconRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite 0.7s;
+    }
+
+    .beacon-core-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beaconCoreBlink 0.9s ease-in-out infinite;
+    }
+
+    .sector-stepping {
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.7));
+    }
+
+    .sector-wedge {
+      cursor: pointer;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .sector-wedge:hover .wedge-hover-overlay {
+      opacity: 0.16;
+    }
+
+    /* Featured card pulsing aura */
+    @keyframes heroAuraPulse {
+      0%, 100% {
+        box-shadow: 0 0 28px var(--hero-glow, rgba(250, 204, 21, 0.35)), inset 0 0 18px rgba(255, 255, 255, 0.08);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 46px var(--hero-glow, rgba(250, 204, 21, 0.6)), inset 0 0 26px rgba(255, 255, 255, 0.14);
+        transform: scale(1.03);
+      }
+    }
+
+    .hero-emblem-pulse {
+      animation: heroAuraPulse 2s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wheel-spin-slow,
+      .wheel-spin-reverse,
+      .sector-target-blink,
+      .beacon-ripple-1,
+      .beacon-ripple-2,
+      .beacon-core-blink,
+      .hero-emblem-pulse {
+        animation: none !important;
+      }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070A12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.55);
+    }
+  </style>
+</head>
+
+<body class="bg-thai-grid antialiased selection:bg-gold-500/30 selection:text-gold-200">
+
+  <!-- Top Navigation / Header -->
+  <header class="border-b border-gold-500/20 bg-obsidian-950/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div
+          class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400/20 to-gold-700/20 border border-gold-400/40 flex items-center justify-center shadow-lg shadow-gold-500/10">
+          <!-- Mini Dharmacakra / Sacred Emblem -->
+          <svg viewBox="0 0 36 36" class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="18" cy="18" r="13" />
+            <circle cx="18" cy="18" r="4" fill="currentColor" fill-opacity="0.25" />
+            <path d="M18 2v7M18 27v7M2 18h7M27 18h7M6.7 6.7l5 5M24.3 24.3l5 5M29.3 6.7l-5 5M11.7 24.3l-5 5"
+              stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-thai text-xl sm:text-2xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-gold-200 via-gold-400 to-amber-200">
+            ตำราพรหมชาติ ๑๒ ฐาน
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">
+            ระบบคำนวณดวงชะตาไทยโบราณอัตโนมัติ • วงล้อภาพประกอบเคลื่อนไหว
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-slate-300 bg-obsidian-900/90 border border-gold-500/20 rounded-full px-3.5 py-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>พ.ศ. <span id="headerCurrentYearBE">2569</span> • คำนวณทันที</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Input Control Panel -->
+    <section aria-label="ข้อมูลสำหรับคำนวณดวงชะตา" class="glass-panel rounded-2xl p-5 sm:p-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+
+        <!-- Birth Day -->
+        <div class="lg:col-span-2">
+          <label for="birthDay" class="block text-xs font-medium text-gold-300/90 mb-1.5">
+            วันเกิด (วันที่)
+          </label>
+          <select id="birthDay" class="sacred-input w-full rounded-xl px-3 py-2.5 text-sm font-medium"></select>
+        </div>
+
+        <!-- Birth Month -->
+        <div class="lg:col-span-2">
+          <label for="birthMonth" class="block text-xs font-medium text-gold-300/90 mb-1.5">
+            เดือนเกิด
+          </label>
+          <select id="birthMonth" class="sacred-input w-full rounded-xl px-3 py-2.5 text-sm font-medium"></select>
+        </div>
+
+        <!-- Birth Year -->
+        <div class="lg:col-span-3">
+          <label for="birthYear" class="block text-xs font-medium text-gold-300/90 mb-1.5">
+            ปีเกิด (พ.ศ. / ค.ศ.)
+          </label>
+          <select id="birthYear" class="sacred-input w-full rounded-xl px-3 py-2.5 text-sm font-medium"></select>
+        </div>
+
+        <!-- Gender Selection -->
+        <div class="lg:col-span-3">
+          <span class="block text-xs font-medium text-gold-300/90 mb-1.5">
+            เพศ (กำหนดทิศทางการนับ)
+          </span>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-obsidian-950/90 border border-gold-500/25">
+            <button type="button" id="btnMale"
+              class="gender-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+              <i data-lucide="mars" class="w-4 h-4"></i>
+              <span>ชาย</span>
+            </button>
+            <button type="button" id="btnFemale"
+              class="gender-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+              <i data-lucide="venus" class="w-4 h-4"></i>
+              <span>หญิง</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="sm:col-span-2 lg:col-span-2">
+          <button type="button" id="btnAnimateWalk"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-obsidian-950 font-bold text-sm shadow-lg shadow-gold-500/20 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>เดินดวงบนวงล้อ</span>
+          </button>
+        </div>
+
+        <!-- Secondary Options Row: Target Year & Age Mode -->
+        <div class="sm:col-span-1 lg:col-span-3">
+          <label for="targetYear" class="block text-xs font-medium text-slate-400 mb-1.5">
+            ปีที่ต้องการพยากรณ์ (พ.ศ.)
+          </label>
+          <select id="targetYear" class="sacred-input w-full rounded-xl px-3 py-2 text-sm font-medium"></select>
+        </div>
+
+        <div class="sm:col-span-1 lg:col-span-4">
+          <label for="ageMode" class="block text-xs font-medium text-slate-400 mb-1.5">
+            เกณฑ์การนับอายุตามตำรา
+          </label>
+          <select id="ageMode" class="sacred-input w-full rounded-xl px-3 py-2 text-sm font-medium">
+            <option value="yank">อายุย่าง (มาตรฐานตำราพรหมชาติ)</option>
+            <option value="full">อายุเต็ม (นับครบวันเกิด)</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-5 flex items-center text-xs text-slate-400 bg-obsidian-950/55 border border-white/10 rounded-xl px-3.5 py-2.5">
+          <i data-lucide="info" class="w-4 h-4 text-gold-400 shrink-0 mr-2"></i>
+          <span>เริ่มนับปีที่ ๑ ที่ <strong class="text-gold-300">เจดีย์</strong> • ชายวนขวา (ตามเข็ม) / หญิงวนซ้าย (ทวนเข็ม)</span>
+        </div>
+
+      </div>
+
+      <!-- Quick Profile Strip -->
+      <div class="gold-divider my-4"></div>
+      <div id="profileSummaryStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Main Two-Column Display: Interactive Wheel + Detailed Meaning -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Interactive Phrommachat Wheel -->
+      <section class="lg:col-span-6 glass-panel rounded-2xl p-4 sm:p-6 flex flex-col items-center relative overflow-hidden">
+        <!-- Subtle top header inside wheel card -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
+          <div>
+            <h2 class="font-serif-thai text-lg font-bold text-gold-300 flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-gold-400"></i>
+              วงล้อภาพประกอบตำราพรหมชาติ
+            </h2>
+            <p id="directionSubtitle" class="text-xs text-slate-400 mt-0.5">
+              เริ่มนับปีที่ ๑ ที่ "เจดีย์" วนตามเข็มนาฬิกา
+            </p>
+          </div>
+          <span id="walkProgressBadge"
+            class="hidden items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gold-500/15 border border-gold-400/40 text-gold-200">
+            <span class="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
+            <span id="walkProgressText">กำลังนับอายุ...</span>
+          </span>
+        </div>
+
+        <!-- SVG Phrommachat Wheel -->
+        <div class="relative w-full max-w-[540px] aspect-square flex items-center justify-center my-1">
+          <svg id="phromWheelSvg" viewBox="0 0 600 600" class="w-full h-full select-none drop-shadow-[0_12px_35px_rgba(0,0,0,0.65)]"
+            role="img" aria-label="วงล้อตำราพรหมชาติ 12 ฐาน">
+            <defs>
+              <!-- Radial background gradient for center medallion -->
+              <radialGradient id="centerOrbGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#1E293B" />
+                <stop offset="70%" stop-color="#0B101D" />
+                <stop offset="100%" stop-color="#070A12" />
+              </radialGradient>
+
+              <linearGradient id="goldBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FEF08A" />
+                <stop offset="50%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#8A630F" />
+              </linearGradient>
+
+              <radialGradient id="targetEmeraldGrad" cx="50%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#065F46" stop-opacity="0.22" />
+              </radialGradient>
+
+              <radialGradient id="targetSkyGrad" cx="50%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#075985" stop-opacity="0.22" />
+              </radialGradient>
+
+              <radialGradient id="targetAmberGrad" cx="50%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#92400E" stop-opacity="0.22" />
+              </radialGradient>
+
+              <radialGradient id="targetCrimsonGrad" cx="50%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#881337" stop-opacity="0.24" />
+              </radialGradient>
+            </defs>
+
+            <!-- Decorative outer rotating celestial rings -->
+            <g class="wheel-spin-slow" opacity="0.55">
+              <circle cx="300" cy="300" r="286" fill="none" stroke="url(#goldBorderGrad)" stroke-width="1" stroke-dasharray="4 6" />
+              <circle cx="300" cy="300" r="278" fill="none" stroke="#D4AF37" stroke-width="0.6" stroke-opacity="0.4" />
+            </g>
+            <g class="wheel-spin-reverse" opacity="0.35">
+              <circle cx="300" cy="300" r="268" fill="none" stroke="#FDE047" stroke-width="0.8" stroke-dasharray="1 9" />
+            </g>
+
+            <!-- Main wheel base plate -->
+            <circle cx="300" cy="300" r="262" fill="#0B101D" stroke="url(#goldBorderGrad)" stroke-width="2.2" />
+
+            <!-- 12 Sectors Container (generated by JS) -->
+            <g id="wheelSectorsLayer"></g>
+
+            <!-- Direction Indicator Ring (around center) -->
+            <g id="directionArcLayer"></g>
+
+            <!-- Beacon / Blinking Pulse Overlay Layer (always above sectors) -->
+            <g id="wheelBeaconLayer" pointer-events="none"></g>
+
+            <!-- Center Medallion -->
+            <g id="wheelCenterHub">
+              <circle cx="300" cy="300" r="88" fill="url(#centerOrbGrad)" stroke="url(#goldBorderGrad)" stroke-width="2.5" />
+              <circle cx="300" cy="300" r="81" fill="none" stroke="#D4AF37" stroke-width="0.7" stroke-opacity="0.45" stroke-dasharray="3 3" />
+
+              <text x="300" y="264" text-anchor="middle" fill="#FDE047" font-size="11.5" font-weight="600" letter-spacing="0.5">
+                ดวงชะตาตกที่ฐาน
+              </text>
+              <text id="hubStationTitle" x="300" y="294" text-anchor="middle" fill="#FFFFFF" font-family="'Noto Serif Thai', serif" font-size="22" font-weight="700">
+                เจดีย์
+              </text>
+              <text id="hubAgeLabel" x="300" y="319" text-anchor="middle" fill="#CBD5E1" font-size="12.5" font-weight="500">
+                อายุย่าง 35 ปี
+              </text>
+              <rect id="hubBadgeBg" x="252" y="331" width="96" height="22" rx="11" fill="rgba(16,185,129,0.2)" stroke="#34D399" stroke-width="1" />
+              <text id="hubBadgeText" x="300" y="346" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700">
+                มงคล • ดี
+              </text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Legend & Preview Notice -->
+        <div class="w-full mt-2 pt-3 border-t border-gold-500/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> ดีมาก</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> ดี</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> ปานกลาง</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> ควรระวัง</span>
+          </div>
+          <span class="text-gold-300/80 flex items-center gap-1">
+            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+            คลิกช่องบนวงล้อเพื่ออ่านความหมายแต่ละฐานได้
+          </span>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Featured Illustration + Meaning & Forecast -->
+      <section class="lg:col-span-6 space-y-5">
+
+        <!-- Preview Banner (shown only when user clicks another slice manually) -->
+        <div id="previewBanner"
+          class="hidden items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs sm:text-sm">
+          <div class="flex items-center gap-2">
+            <i data-lucide="eye" class="w-4 h-4 text-amber-300 shrink-0"></i>
+            <span>กำลังดูคำทำนายฐาน <strong id="previewStationName" class="text-white"></strong> (ไม่ใช่จุดที่ดวงคุณตกในปีนี้)</span>
+          </div>
+          <button type="button" id="btnBackToMyStation"
+            class="px-3 py-1 rounded-lg bg-amber-400 text-obsidian-950 font-bold text-xs hover:bg-amber-300 transition cursor-pointer shrink-0">
+            กลับไปฐานของฉัน
+          </button>
+        </div>
+
+        <!-- Hero Prediction Card -->
+        <article id="resultCard" class="glass-panel rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+          <!-- Header with Large Animated Illustration -->
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+            <!-- Large Station Illustration Emblem -->
+            <div id="heroEmblemBox"
+              class="hero-emblem-pulse relative w-32 h-32 shrink-0 rounded-2xl bg-obsidian-950/90 border-2 flex items-center justify-center p-3">
+              <div id="heroIllustrationContainer" class="w-full h-full flex items-center justify-center"></div>
+              <span id="heroBlinkDot"
+                class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full border-2 border-obsidian-950 animate-ping"></span>
+              <span id="heroSolidDot"
+                class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full border-2 border-obsidian-950"></span>
+            </div>
+
+            <!-- Title, Badges & Core Summary -->
+            <div class="flex-1 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                <span id="stationOrderBadge"
+                  class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                  ลำดับที่ ๑
+                </span>
+                <span id="stationLevelBadge"
+                  class="px-3 py-0.5 rounded-full text-xs font-bold border">
+                  ดีมาก • มหามงคล
+                </span>
+                <span id="stationFallenTag"
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-white">
+                  <span class="w-1.5 h-1.5 rounded-full bg-gold-300 animate-pulse"></span>
+                  จุดที่ดวงชะตาตก
+                </span>
+              </div>
+
+              <h2 id="stationNameTitle" class="font-serif-thai text-2xl sm:text-3xl font-extrabold text-white tracking-wide">
+                ฐานเจดีย์
+              </h2>
+              <p id="stationTagline" class="text-sm text-gold-300/90 font-medium mt-1">
+                ร่มเย็นเป็นสุข สมปรารถนา ศัตรูพ่ายแพ้
+              </p>
+
+              <!-- 4 Aspect Progress Bars -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+                <div class="bg-obsidian-950/70 border border-white/5 rounded-xl p-2 text-center">
+                  <div class="text-[11px] text-slate-400">การงาน</div>
+                  <div id="scoreWork" class="text-sm font-bold text-emerald-300 mt-0.5">★★★★★</div>
+                </div>
+                <div class="bg-obsidian-950/70 border border-white/5 rounded-xl p-2 text-center">
+                  <div class="text-[11px] text-slate-400">การเงิน</div>
+                  <div id="scoreMoney" class="text-sm font-bold text-gold-300 mt-0.5">★★★★☆</div>
+                </div>
+                <div class="bg-obsidian-950/70 border border-white/5 rounded-xl p-2 text-center">
+                  <div class="text-[11px] text-slate-400">ความรัก</div>
+                  <div id="scoreLove" class="text-sm font-bold text-sky-300 mt-0.5">★★★★☆</div>
+                </div>
+                <div class="bg-obsidian-950/70 border border-white/5 rounded-xl p-2 text-center">
+                  <div class="text-[11px] text-slate-400">สุขภาพ</div>
+                  <div id="scoreHealth" class="text-sm font-bold text-amber-300 mt-0.5">★★★★★</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gold-divider my-5"></div>
+
+          <!-- Detailed Interpretation Sections -->
+          <div class="space-y-4 text-sm leading-relaxed">
+            <div class="bg-obsidian-950/60 border border-gold-500/15 rounded-xl p-4">
+              <h3 class="font-serif-thai font-bold text-gold-300 flex items-center gap-2 mb-1.5">
+                <i data-lucide="scroll-text" class="w-4 h-4 text-gold-400"></i>
+                คำทำนายภาพรวมตามตำราพรหมชาติ
+              </h3>
+              <p id="descOverview" class="text-slate-200"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="bg-obsidian-950/50 border border-white/10 rounded-xl p-3.5">
+                <h4 class="font-semibold text-emerald-300 flex items-center gap-1.5 mb-1">
+                  <i data-lucide="briefcase" class="w-4 h-4"></i> การงานและการเงิน
+                </h4>
+                <p id="descWorkMoney" class="text-slate-300 text-xs sm:text-sm"></p>
+              </div>
+              <div class="bg-obsidian-950/50 border border-white/10 rounded-xl p-3.5">
+                <h4 class="font-semibold text-pink-300 flex items-center gap-1.5 mb-1">
+                  <i data-lucide="heart-handshake" class="w-4 h-4"></i> ความรักและครอบครัว
+                </h4>
+                <p id="descLove" class="text-slate-300 text-xs sm:text-sm"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="bg-obsidian-950/50 border border-white/10 rounded-xl p-3.5">
+                <h4 class="font-semibold text-rose-300 flex items-center gap-1.5 mb-1">
+                  <i data-lucide="shield-alert" class="w-4 h-4"></i> ข้อควรระวังและสุขภาพ
+                </h4>
+                <p id="descCaution" class="text-slate-300 text-xs sm:text-sm"></p>
+              </div>
+              <div class="bg-gradient-to-br from-gold-500/10 to-amber-900/10 border border-gold-500/25 rounded-xl p-3.5">
+                <h4 class="font-semibold text-gold-300 flex items-center gap-1.5 mb-1">
+                  <i data-lucide="flame" class="w-4 h-4"></i> เคล็ดเสริมดวงชะตา
+                </h4>
+                <p id="descRemedy" class="text-slate-200 text-xs sm:text-sm"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Age Cycle Note -->
+          <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span id="matchingAgesText">เกณฑ์อายุที่ตกฐานนี้: ...</span>
+            <span id="calculationFormulaNote" class="text-slate-500"></span>
+          </div>
+        </article>
+
+        <!-- 5-Year Outlook Strip -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-serif-thai text-base font-bold text-gold-300 flex items-center gap-2">
+              <i data-lucide="calendar-range" class="w-4 h-4 text-gold-400"></i>
+              แนวโน้มดวงชะตา ๕ ปีต่อเนื่อง
+            </h3>
+            <span class="text-[11px] text-slate-400">คลิกเพื่อสลับไปดูปีนั้นๆ</span>
+          </div>
+          <div id="fiveYearOutlookGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+      </section>
+    </div>
+
+    <!-- All 12 Stations Quick Reference Grid -->
+    <section class="glass-panel rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-serif-thai text-lg font-bold text-gold-300 flex items-center gap-2">
+            <i data-lucide="grid-3x3" class="w-5 h-5 text-gold-400"></i>
+            ทำเนียบความหมายทั้ง ๑๒ ฐานในตำราพรหมชาติ
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            เรียงตามลำดับเข็มนาฬิกาเริ่มต้นที่ "เจดีย์" • ช่องที่มีกรอบสว่างกระพริบคือตำแหน่งดวงชะตาของคุณ
+          </p>
+        </div>
+      </div>
+      <div id="allStationsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 py-4 space-y-1">
+      <p>ตำราพรหมชาติ เป็นศาสตร์โหราศาสตร์ไทยโบราณที่ใช้เตือนสติและวางแผนชีวิตอย่างไม่ประมาท</p>
+      <p>ผลคำนวณแสดงความเชื่อมโยงทางความเชื่อดั้งเดิม • ตั้งอยู่ในความดีงามและความรอบคอบเสมอ</p>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: 12 PHROMMACHAT BASES (Clockwise from 12 o'clock starting at เจดีย์)
+    // =========================================================================
+    const LEVEL_STYLES = {
+      great: {
+        label: 'ดีมาก • มหามงคล',
+        shortLabel: 'ดีมาก',
+        color: '#34D399',
+        glow: 'rgba(52, 211, 153, 0.78)',
+        gradId: 'url(#targetEmeraldGrad)',
+        badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+        hubBg: 'rgba(16, 185, 129, 0.22)',
+        hubStroke: '#34D399',
+        hubText: '#6EE7B7',
+        dotColor: '#34D399'
+      },
+      good: {
+        label: 'ดี • มงคล',
+        shortLabel: 'ดี',
+        color: '#38BDF8',
+        glow: 'rgba(56, 189, 248, 0.78)',
+        gradId: 'url(#targetSkyGrad)',
+        badgeBg: 'bg-sky-500/20 text-sky-300 border-sky-400/50',
+        hubBg: 'rgba(56, 189, 248, 0.22)',
+        hubStroke: '#38BDF8',
+        hubText: '#7DD3FC',
+        dotColor: '#38BDF8'
+      },
+      moderate: {
+        label: 'ปานกลาง • เหนื่อยแต่สำเร็จ',
+        shortLabel: 'ปานกลาง',
+        color: '#FBBF24',
+        glow: 'rgba(251, 191, 36, 0.78)',
+        gradId: 'url(#targetAmberGrad)',
+        badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-400/50',
+        hubBg: 'rgba(245, 158, 11, 0.22)',
+        hubStroke: '#FBBF24',
+        hubText: '#FDE68A',
+        dotColor: '#FBBF24'
+      },
+      caution: {
+        label: 'ปีเคราะห์ • ควรระมัดระวัง',
+        shortLabel: 'ควรระวัง',
+        color: '#FB7185',
+        glow: 'rgba(251, 113, 133, 0.85)',
+        gradId: 'url(#targetCrimsonGrad)',
+        badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-400/50',
+        hubBg: 'rgba(244, 63, 94, 0.22)',
+        hubStroke: '#FB7185',
+        hubText: '#FDA4AF',
+        dotColor: '#FB7185'
+      }
+    };
+
+    // Custom vector SVG artwork per station centered in (-28..28) coordinate box
+    function getStationArtSvg(id, accentColor = '#FACC15') {
+      switch (id) {
+        case 'chedi': // เจดีย์
+          return `
+            <g stroke="${accentColor}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M0 -24 L0 -18" stroke="#FEF08A" stroke-width="1.8"/>
+              <path d="M-3 -18 L3 -18 L2 -13 L-2 -13 Z" fill="${accentColor}" fill-opacity="0.35"/>
+              <path d="M-5 -13 L5 -13 L4 -8 L-4 -8 Z" fill="${accentColor}" fill-opacity="0.25"/>
+              <path d="M-8 -8 C-11 -2 -12 5 -11 10 L11 10 C12 5 11 -2 8 -8 Z" fill="${accentColor}" fill-opacity="0.28"/>
+              <rect x="-15" y="10" width="30" height="5" rx="1.5" fill="${accentColor}" fill-opacity="0.32"/>
+              <rect x="-19" y="15" width="38" height="6" rx="1.5" fill="${accentColor}" fill-opacity="0.4"/>
+              <line x1="-10" y1="2" x2="10" y2="2" stroke="#FEF08A" stroke-opacity="0.5"/>
+            </g>`;
+        case 'chat_ngoen': // ฉัตรเงิน
+          return `
+            <g stroke="#E2E8F0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <line x1="0" y1="-22" x2="0" y2="21" stroke="#CBD5E1" stroke-width="2"/>
+              <circle cx="0" cy="-22" r="2.2" fill="#F8FAFC"/>
+              <path d="M-7 -15 Q0 -19 7 -15 L5 -12 L-5 -12 Z" fill="#E2E8F0" fill-opacity="0.45"/>
+              <path d="M-11 -9 Q0 -13 11 -9 L9 -5 L-9 -5 Z" fill="#E2E8F0" fill-opacity="0.38"/>
+              <path d="M-15 -2 Q0 -7 15 -2 L13 2 L-13 2 Z" fill="#E2E8F0" fill-opacity="0.32"/>
+              <path d="M-18 6 Q0 0 18 6 L16 10 L-16 10 Z" fill="#94A3B8" fill-opacity="0.35"/>
+              <line x1="-15" y1="10" x2="-15" y2="14" stroke="#F8FAFC" stroke-width="1.2"/>
+              <line x1="15" y1="10" x2="15" y2="14" stroke="#F8FAFC" stroke-width="1.2"/>
+            </g>`;
+        case 'kho_khat': // คอขาด
+          return `
+            <g stroke="${accentColor}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="0" cy="-10" r="8" fill="${accentColor}" fill-opacity="0.18"/>
+              <path d="M-14 4 L14 -4" stroke="#FDA4AF" stroke-width="2.2" stroke-dasharray="3 2"/>
+              <path d="M-10 18 L-6 6 L6 6 L10 18 Z" fill="${accentColor}" fill-opacity="0.28"/>
+              <path d="M-18 10 L18 10" stroke="#F43F5E" stroke-width="1.8"/>
+              <path d="M12 -14 L18 -20 M14 -8 L20 -11" stroke="#FDA4AF" stroke-width="1.4"/>
+            </g>`;
+        case 'ruean_luang': // เรือนหลวง
+          return `
+            <g stroke="${accentColor}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M0 -22 L-4 -14 L-19 -2 L19 -2 L4 -14 Z" fill="${accentColor}" fill-opacity="0.32"/>
+              <path d="M-21 -2 Q-19 -8 -16 -9 M21 -2 Q19 -8 16 -9" stroke="#FEF08A" stroke-width="1.5"/>
+              <rect x="-14" y="-2" width="28" height="16" fill="${accentColor}" fill-opacity="0.18"/>
+              <rect x="-5" y="4" width="10" height="10" rx="1" fill="${accentColor}" fill-opacity="0.35"/>
+              <line x1="-18" y1="14" x2="18" y2="14" stroke-width="2"/>
+              <line x1="-12" y1="14" x2="-12" y2="21"/>
+              <line x1="12" y1="14" x2="12" y2="21"/>
+              <line x1="-16" y1="21" x2="16" y2="21"/>
+            </g>`;
+        case 'prasat': // ปราสาท
+          return `
+            <g stroke="${accentColor}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M0 -24 L-3 -14 L-8 -7 L8 -7 L3 -14 Z" fill="#FEF08A" fill-opacity="0.45"/>
+              <path d="M-13 -7 L-10 -15 L-7 -7 M13 -7 L10 -15 L7 -7" fill="${accentColor}" fill-opacity="0.35"/>
+              <path d="M-16 -7 L16 -7 L14 0 L-14 0 Z" fill="${accentColor}" fill-opacity="0.28"/>
+              <rect x="-14" y="0" width="28" height="15" fill="${accentColor}" fill-opacity="0.2"/>
+              <path d="M-5 15 L-5 5 Q0 0 5 5 L5 15 Z" fill="#FEF08A" fill-opacity="0.4"/>
+              <rect x="-19" y="15" width="38" height="5" rx="1" fill="${accentColor}" fill-opacity="0.4"/>
+            </g>`;
+        case 'rahu': // ราหู
+          return `
+            <g stroke="${accentColor}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <circle cx="0" cy="-2" r="14" fill="${accentColor}" fill-opacity="0.16" stroke-dasharray="3 2"/>
+              <path d="M-5 -12 A11 11 0 1 0 10 8 A8 8 0 1 1 -5 -12 Z" fill="#FDE047" fill-opacity="0.65" stroke="#FDE047"/>
+              <circle cx="5" cy="-4" r="5" fill="#070A12" stroke="${accentColor}" stroke-width="1.4"/>
+              <path d="M-18 11 Q-9 6 0 11 Q9 16 18 11" fill="none" stroke="#FDA4AF" stroke-width="1.8"/>
+              <path d="M-14 17 Q-5 13 4 17 Q12 20 17 16" fill="none" stroke="${accentColor}" stroke-width="1.3"/>
+            </g>`;
+        case 'chat_thong': // ฉัตรทอง
+          return `
+            <g stroke="#FDE047" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <line x1="0" y1="-23" x2="0" y2="21" stroke="#FACC15" stroke-width="2"/>
+              <path d="M0 -24 L2 -20 L-2 -20 Z" fill="#FEF08A"/>
+              <path d="M-6 -16 Q0 -20 6 -16 L5 -13 L-5 -13 Z" fill="#FACC15" fill-opacity="0.6"/>
+              <path d="M-10 -10 Q0 -14 10 -10 L8 -6 L-8 -6 Z" fill="#FACC15" fill-opacity="0.5"/>
+              <path d="M-14 -3 Q0 -8 14 -3 L12 1 L-12 1 Z" fill="#FACC15" fill-opacity="0.45"/>
+              <path d="M-18 5 Q0 -1 18 5 L16 9 L-16 9 Z" fill="#EAB308" fill-opacity="0.45"/>
+              <path d="M-19 12 Q0 7 19 12 L17 15 L-17 15 Z" fill="#CA8A04" fill-opacity="0.45"/>
+              <circle cx="-17" cy="17" r="1.2" fill="#FEF08A"/>
+              <circle cx="17" cy="17" r="1.2" fill="#FEF08A"/>
+            </g>`;
+        case 'thewada_turtle': // เทวดาขี่เต่า
+          return `
+            <g stroke="${accentColor}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Halo & Deity -->
+              <circle cx="0" cy="-14" r="6" fill="none" stroke="#FEF08A" stroke-opacity="0.65" stroke-dasharray="2 2"/>
+              <path d="M0 -22 L-2.5 -16 L2.5 -16 Z" fill="#FEF08A"/>
+              <circle cx="0" cy="-13" r="3" fill="${accentColor}" fill-opacity="0.4"/>
+              <path d="M-6 -2 L0 -9 L6 -2 Z" fill="${accentColor}" fill-opacity="0.35"/>
+              <!-- Sacred Turtle -->
+              <path d="M-15 9 C-15 -1 15 -1 15 9 Z" fill="${accentColor}" fill-opacity="0.32"/>
+              <path d="M-17 9 L19 9" stroke-width="1.8"/>
+              <circle cx="18" cy="6" r="2.8" fill="${accentColor}" fill-opacity="0.35"/>
+              <path d="M-11 9 L-13 16 M-4 9 L-4 16 M6 9 L6 16 M12 9 L14 16" stroke-width="2"/>
+            </g>`;
+        case 'khue_kha': // คนต้องขื่อคา
+          return `
+            <g stroke="${accentColor}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+              <circle cx="0" cy="-12" r="5" fill="${accentColor}" fill-opacity="0.25"/>
+              <rect x="-20" y="-4" width="40" height="7" rx="2" fill="${accentColor}" fill-opacity="0.35"/>
+              <line x1="-10" y1="-4" x2="-10" y2="3" stroke="#FEF08A"/>
+              <line x1="10" y1="-4" x2="10" y2="3" stroke="#FEF08A"/>
+              <path d="M-8 3 L-10 18 M8 3 L10 18" stroke-width="2"/>
+              <ellipse cx="-5" cy="14" rx="4" ry="2.5" fill="none" stroke="#FDA4AF"/>
+              <ellipse cx="5" cy="14" rx="4" ry="2.5" fill="none" stroke="#FDA4AF"/>
+              <line x1="-2" y1="14" x2="2" y2="14" stroke="#FDA4AF"/>
+            </g>`;
+        case 'pho_mo': // พ่อหมอ
+          return `
+            <g stroke="${accentColor}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Ruesi/Sage headdress -->
+              <path d="M-5 -10 Q0 -25 6 -21 Q2 -16 5 -10 Z" fill="#FEF08A" fill-opacity="0.45"/>
+              <circle cx="0" cy="-7" r="5" fill="${accentColor}" fill-opacity="0.28"/>
+              <path d="M-10 15 L-7 0 Q0 -3 7 0 L10 15 Z" fill="${accentColor}" fill-opacity="0.32"/>
+              <!-- Sacred Staff & Scroll -->
+              <line x1="-14" y1="-14" x2="-14" y2="18" stroke="#FDE047" stroke-width="1.8"/>
+              <circle cx="-14" cy="-16" r="2.2" fill="#FDE047"/>
+              <rect x="9" y="2" width="9" height="12" rx="1.5" fill="${accentColor}" fill-opacity="0.35"/>
+              <line x1="11" y1="6" x2="16" y2="6" stroke="#FEF08A" stroke-width="1"/>
+              <line x1="11" y1="10" x2="16" y2="10" stroke="#FEF08A" stroke-width="1"/>
+            </g>`;
+        case 'mae_mot': // แม่มด
+          return `
+            <g stroke="${accentColor}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M-12 -6 L12 -6 L1 -22 L-4 -12 Z" fill="${accentColor}" fill-opacity="0.38"/>
+              <ellipse cx="0" cy="-6" rx="15" ry="3" fill="${accentColor}" fill-opacity="0.28"/>
+              <circle cx="0" cy="2" r="4.5" fill="${accentColor}" fill-opacity="0.22"/>
+              <path d="M-9 17 L-5 7 L5 7 L9 17 Z" fill="${accentColor}" fill-opacity="0.3"/>
+              <!-- Mystic Star & Crescent -->
+              <path d="M15 -14 L16.5 -10.5 L20 -9 L16.5 -7.5 L15 -4 L13.5 -7.5 L10 -9 L13.5 -10.5 Z" fill="#FEF08A"/>
+              <circle cx="-15" cy="6" r="3" fill="#FDE047" fill-opacity="0.45"/>
+            </g>`;
+        case 'nakkharat': // นาคราช
+          return `
+            <g stroke="${accentColor}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Naga Crest -->
+              <path d="M-3 -22 L0 -16 L4 -21 L6 -14 L-6 -14 Z" fill="#FEF08A" fill-opacity="0.45"/>
+              <!-- Naga Head & Coils -->
+              <path d="M0 -15 C8 -15 11 -9 6 -5 C1 -1 -9 1 -10 6 C-11 11 10 11 12 16 C13 19 -14 20 -15 15"
+                fill="none" stroke="${accentColor}" stroke-width="3.2"/>
+              <path d="M0 -15 C8 -15 11 -9 6 -5 C1 -1 -9 1 -10 6 C-11 11 10 11 12 16"
+                fill="none" stroke="#FEF08A" stroke-width="1"/>
+              <circle cx="4" cy="-11" r="1.2" fill="#FEF08A"/>
+              <path d="M9 -9 L14 -11 M9 -8 L14 -6" stroke="#FDA4AF" stroke-width="1.2"/>
+            </g>`;
+      }
+    }
+
+    const STATIONS = [
+      {
+        index: 0,
+        id: 'chedi',
+        name: 'เจดีย์',
+        fullName: 'ฐานเจดีย์',
+        level: 'good',
+        tagline: 'จิตใจผ่องแผ้ว ร่มเย็นเป็นสุข สมความปรารถนา',
+        scores: { work: 4, money: 4, love: 4, health: 5 },
+        overview: 'เป็นปีแห่งความสงบ ร่มเย็นเป็นสุขทั้งกายและใจ ดวงชะตาตั้งมั่นดั่งองค์พระเจดีย์ สิ่งที่ตั้งใจอธิษฐานหรือวางแผนไว้มักสำเร็จผลอย่างราบรื่น ศัตรูหรือผู้คิดไม่ดีจะแพ้ภัยตนเองไปในที่สุด',
+        workMoney: 'การงานมีความมั่นคง ได้รับความไว้วางใจจากผู้ใหญ่และเพื่อนร่วมงาน การเงินหมุนเวียนคล่องตัว มีโอกาสได้รับลาภผลจากความสุจริตหรือการทำบุญเกื้อหนุน',
+        love: 'ความรักและครอบครัวอบอุ่น เข้าอกเข้าใจกันดี คนโสดมีโอกาสพบคนศีลเสมอกันผ่านการเดินทางทำบุญหรือกิจกรรมสังคมอันดีงาม',
+        caution: 'สุขภาพโดยรวมแข็งแรงดี ควรระวังเพียงเรื่องความเฉื่อยชาหรือเกรงใจคนอื่นมากเกินไปจนเสียโอกาสดีๆ',
+        remedy: 'หมั่นไหว้พระธาตุเจดีย์ ทำบุญบูรณะเสนาสนะ หรือถวายดอกไม้ธูปเทียนบูชาพระรัตนตรัย จะช่วยเสริมบารมีให้รุ่งเรืองยิ่งขึ้น'
+      },
+      {
+        index: 1,
+        id: 'chat_ngoen',
+        name: 'ฉัตรเงิน',
+        fullName: 'ฐานฉัตรเงิน',
+        level: 'great',
+        tagline: 'โชคลาภการเงินคล่องตัว ผู้ใหญ่เมตตาอุปถัมภ์',
+        scores: { work: 5, money: 5, love: 4, health: 4 },
+        overview: 'ปีแห่งโภคทรัพย์และความรุ่งเรืองทางการเงิน ดวงชะตาเปรียบเสมือนมีฉัตรเงินกางกั้นคุ้มครองให้ร่มเย็น อุดมสมบูรณ์ด้วยทรัพย์สินเงินทอง ทำมาค้าขึ้น หยิบจับสิ่งใดมักแปรเปลี่ยนเป็นรายได้และผลกำไร',
+        workMoney: 'การเงินโดดเด่นเป็นพิเศษ มีเกณฑ์ได้รับเงินก้อน โบนัส หรือผลตอบแทนจากการลงทุน ค้าขายรุ่งเรือง ผู้หลักผู้ใหญ่ให้การสนับสนุนด้านทุนรอนและโอกาส',
+        love: 'ครอบครัวสุขสบาย ไม่ขัดสนเรื่องความเป็นอยู่ ความรักราบรื่น มีเกณฑ์ได้ของขวัญหรือความเอาใจใส่จากคนรักเป็นพิเศษ',
+        caution: 'ระวังการใช้จ่ายตามใจหรือให้ผู้อื่นหยิบยืมเงินโดยไม่มีหลักประกัน ควรจัดสรรเงินออมไว้ให้เป็นระบบ',
+        remedy: 'ทำบุญตักบาตรด้วยอาหารคาวหวานประณีต หรือบริจาคทุนการศึกษาและค่าน้ำค่าไฟวัด เสริมดวงทรัพย์ให้เพิ่มพูน'
+      },
+      {
+        index: 2,
+        id: 'kho_khat',
+        name: 'คอขาด',
+        fullName: 'ฐานคนคอขาด',
+        level: 'caution',
+        tagline: 'ปีเคราะห์ต้องตั้งสติ ระวังอุบัติเหตุ ความขัดแย้ง และทรัพย์รั่วไหล',
+        scores: { work: 2, money: 2, love: 2, health: 2 },
+        overview: 'ตามตำราโบราณถือเป็นปีที่ต้องใช้ชีวิตด้วยความไม่ประมาทอย่างยิ่ง อาจมีเรื่องร้อนอกร้อนใจ ปัญหาขัดแย้งรุนแรง หรือเหตุให้เสียทรัพย์สินกะทันหัน ควรควบคุมอารมณ์และหลีกเลี่ยงการปะทะทุกกรณี',
+        workMoney: 'งานมีอุปสรรคหรือถูกกดดันจากรอบข้าง ห้ามค้ำประกัน หลีกเลี่ยงการลงทุนเสี่ยงสูงหรือหุ้นส่วนที่ไม่น่าไว้ใจ ระวังเอกสารสัญญาผิดพลาด',
+        love: 'ระวังคำพูดที่รุนแรงอาจบานปลายเป็นความบาดหมางในครอบครัว ต้องใช้ความอดทน ให้อภัย และรับฟังกันให้มาก',
+        caution: 'ระวังอุบัติเหตุจากการเดินทาง ของมีคม อาการเจ็บป่วยฉับพลัน และการถูกใส่ร้ายป้ายสีหรือเสียเปรียบทางคดีความ',
+        remedy: 'ทำบุญสะเดาะเคราะห์ ปล่อยชีวิตสัตว์หน้าเขียง ไถ่ชีวิตโคกระบือ บริจาคโลหิตหรือทำบุญโลงศพ และหมั่นถือศีลเจริญสติภาวนา'
+      },
+      {
+        index: 3,
+        id: 'ruean_luang',
+        name: 'เรือนหลวง',
+        fullName: 'ฐานเรือนหลวง',
+        level: 'great',
+        tagline: 'วาสนาบารมีมั่นคง เลื่อนยศเลื่อนตำแหน่ง มีที่พึ่งอันประเสริฐ',
+        scores: { work: 5, money: 4, love: 4, health: 4 },
+        overview: 'ดวงชะตาอยู่ในช่วงขาขึ้นอย่างมั่นคง เปรียบเสมือนได้พำนักในเรือนหลวงอันทรงเกียรติ จะมีอำนาจบารมีและความน่าเชื่อถือ ผู้คนยำเกรง ศัตรูคู่แข่งไม่อาจทำอันตรายได้',
+        workMoney: 'ข้าราชการ พนักงานประจำ และผู้บริหารมีเกณฑ์ได้เลื่อนขั้น เลื่อนตำแหน่ง หรือรับผิดชอบโครงการสำคัญ เจ้าของกิจการได้ขยายฐานลูกค้าและสร้างความมั่นคงระยะยาว',
+        love: 'มีเกณฑ์ขยับขยายครอบครัว ซื้อบ้าน ที่ดิน หรือสร้างรากฐานชีวิตร่วมกับคนรักอย่างมั่นคง ญาติผู้ใหญ่ให้การยอมรับ',
+        caution: 'ภาระความรับผิดชอบที่เพิ่มขึ้นอาจทำให้พักผ่อนน้อย ควรแบ่งเวลาดูแลสุขภาพและอย่าทำงานหนักจนเกินกำลัง',
+        remedy: 'ทำบุญถวายสังฆทาน ยารักษาโรค หรือร่วมสร้างถาวรวัตถุสาธารณประโยชน์ เพื่อเสริมฐานอำนาจวาสนาให้ยั่งยืน'
+      },
+      {
+        index: 4,
+        id: 'prasat',
+        name: 'ปราสาท',
+        fullName: 'ฐานปราสาททอง',
+        level: 'great',
+        tagline: 'ปีมหาโชคมหาลาภ คิดหวังสิ่งใดสมปรารถนา คู่ครองเกื้อหนุน',
+        scores: { work: 5, money: 5, love: 5, health: 4 },
+        overview: 'จัดเป็นหนึ่งในฐานที่ดีที่สุดของตำราพรหมชาติ ปีนี้ชีวิตจะประสบความสุขความเจริญอย่างสูง มีเกณฑ์ได้รับโชคลาภใหญ่ ทั้งด้านการงาน ทรัพย์สิน และความรัก ชีวิตก้าวหน้าเหนือความคาดหมาย',
+        workMoney: 'ธุรกิจการค้าได้กำไรงดงาม มีลูกค้ารายใหญ่หรือโอกาสทองเข้ามาอย่างต่อเนื่อง การเงินมั่งคั่ง มีเกณฑ์ได้ทรัพย์สินมีค่า เช่น บ้าน รถ หรือที่ดิน',
+        love: 'คนโสดมีเกณฑ์พบเนื้อคู่หรือคนถูกใจที่ฐานะมั่นคง คนมีคู่รักใคร่ปรองดอง มีข่าวดีเรื่องงานมงคลหรือบุตรหลาน',
+        caution: 'เมื่อดวงดีมีลาภยศ ควรรักษาความอ่อนน้อมถ่อมตน อย่าประมาทหรือหลงระเริงกับความสำเร็จจนลืมคนรอบข้าง',
+        remedy: 'ทำบุญปิดทองพระพุทธรูป ถวายเทียนหรือหลอดไฟแสงสว่าง และแบ่งปันทานแก่ผู้ยากไร้ เพื่อต่อยอดวาสนาบารมี'
+      },
+      {
+        index: 5,
+        id: 'rahu',
+        name: 'ราหู',
+        fullName: 'ฐานราหู',
+        level: 'caution',
+        tagline: 'ระวังอารมณ์ร้อน คดีความ การถูกยุแหย่ และสุขภาพศีรษะ',
+        scores: { work: 2, money: 2, love: 3, health: 2 },
+        overview: 'อิทธิพลของราหูอาจนำพาความมัวเมา อารมณ์ขุ่นมัว หรือความเข้าใจผิดมาสู่เจ้าชะตา มีเกณฑ์เกิดปากเสียง ทะเลาะเบาะแว้ง หรือถูกคนรอบข้างยุแหย่ให้เกิดความเดือดร้อนเสียหาย',
+        workMoney: 'ระวังการถูกหลอกลวง การฉ้อโกง หรือเสียเงินเพราะความใจร้อน อย่าตัดสินใจเรื่องสำคัญในยามโกรธหรือขาดข้อมูลครบถ้วน',
+        love: 'อาจมีเรื่องหึงหวง ระแวงแคลงใจ หรือมีมือที่สามมาคอยกวนใจ ควรสื่อสารกันอย่างตรงไปตรงมาและใจเย็น',
+        caution: 'ระวังอาการปวดศีรษะ ความดัน สายตา พิษจากอาหารหรือสุรา และหลีกเลี่ยงสถานที่อโคจรยามวิกาล',
+        remedy: 'สวดมนต์ไหว้พระราหูหรือทำบุญด้วยของดำ 8 หรือ 12 อย่างตามศรัทธา ถวายแสงสว่าง หลีกเลี่ยงอบายมุขและฝึกสมาธิ'
+      },
+      {
+        index: 6,
+        id: 'chat_thong',
+        name: 'ฉัตรทอง',
+        fullName: 'ฐานฉัตรทอง',
+        level: 'great',
+        tagline: 'เกียรติยศชื่อเสียงขจรไกล อุปสรรคคลี่คลาย มีคนอุปถัมภ์',
+        scores: { work: 5, money: 5, love: 4, health: 5 },
+        overview: 'เป็นปีแห่งเกียรติยศและศักดิ์ศรี เปรียบดั่งมีฉัตรทองกางกั้นเป็นสง่าราศี ไปทิศทางใดจะมีผู้คนต้อนรับนับหน้าถือตา ปัญหาที่ค้างคาจะคลี่คลายลงด้วยดี ได้รับการยกย่องเชิดชู',
+        workMoney: 'ผลงานเป็นที่ประจักษ์ มีชื่อเสียงในสายอาชีพ ได้รับรางวัล ตำแหน่ง หรือการโปรโมต ธุรกิจมีพันธมิตรระดับสูงคอยสนับสนุน การเงินมั่งคง',
+        love: 'คู่ครองส่งเสริมหน้าตาทางสังคม ครอบครัวภาคภูมิใจ คนโสดมีโอกาสพบรักกับผู้มีเกียรติหรือผู้ที่มีความมั่นคงสูง',
+        caution: 'รักษาสัจจะและมาตรฐานการทำงานให้สม่ำเสมอ ระวังคนอิจฉาริษยาเพียงเล็กน้อยแต่ไม่อาจทำอันตรายได้',
+        remedy: 'สักการะศาลหลักเมือง หรือพระบรมราชานุสาวรีย์ ร่วมทำบุญสร้างหลังคาโบสถ์หรือถวายร่ม/ฉัตรวัด เพื่อเสริมบารมี'
+      },
+      {
+        index: 7,
+        id: 'thewada_turtle',
+        name: 'เทวดาขี่เต่า',
+        fullName: 'ฐานเทวดาขี่เต่า',
+        level: 'moderate',
+        tagline: 'การงานก้าวหน้าแบบค่อยเป็นค่อยไป ระวังบริวารนำภาระมาให้',
+        scores: { work: 4, money: 3, love: 3, health: 4 },
+        overview: 'ดวงชะตาอยู่ในเกณฑ์ปานกลางถึงดี มีสิ่งศักดิ์สิทธิ์หรือผู้ใหญ่คอยคุ้มครองช่วยเหลือ แต่ความสำเร็จจะค่อยๆ เดินหน้าอย่างช้าๆ มั่นคงดั่งเต่าเดิน ต้องอาศัยความใจเย็นและรอบคอบ',
+        workMoney: 'งานหลักยังเดินหน้าได้ดี แต่ไม่ควรเร่งรีบหรือขยายตัวเกินกำลัง การเงินพอหมุนเวียนได้คล่องตัวในระดับหนึ่ง แต่ไม่ควรใช้จ่ายฟุ่มเฟือย',
+        love: 'ความรักเรียบง่าย มั่นคง แต่อาจขาดความหวือหวา ควรหาเวลาพูดคุยหรือทำกิจกรรมร่วมกันเพื่อเติมความสดชื่น',
+        caution: 'ต้องระวังเรื่องบริวาร ลูกน้อง หรือคนใกล้ตัวจะสร้างปัญหา ทำงานผิดพลาด หรือนำภาระหนี้สินความเดือดร้อนมาให้แก้ไข',
+        remedy: 'หมั่นดูแลบิดามารดาและผู้มีพระคุณ ทำบุญปล่อยเต่าหรือปลาในแหล่งน้ำธรรมชาติที่เหมาะสม (ไม่รบกวนระบบนิเวศ) และสวดมนต์แผ่เมตตา'
+      },
+      {
+        index: 8,
+        id: 'khue_kha',
+        name: 'คนต้องขื่อคา',
+        fullName: 'ฐานคนต้องขื่อคา',
+        level: 'caution',
+        tagline: 'อึดอัดติดขัดเหมือนถูกพันธนาการ ระวังปัญหาครอบครัวและหนี้สิน',
+        scores: { work: 2, money: 2, love: 2, health: 3 },
+        overview: 'เปรียบเหมือนผู้ถูกจองจำด้วยขื่อคา ปีนี้มักรู้สึกอึดอัดใจ ติดขัด ไม่เป็นอิสระ มีภาระผูกพันหรือปัญหาจากญาติพี่น้องคนในครอบครัวมาให้ต้องแบกรับแก้ไข',
+        workMoney: 'การงานมีข้อจำกัดหรือติดขัดกฎระเบียบ ห้ามกู้หนี้ยืมสินเกินตัว ห้ามเซ็นค้ำประกันใคร และชะลอการลงทุนขนาดใหญ่ไว้ก่อน',
+        love: 'มีเรื่องวุ่นวายภายในบ้าน ญาติผู้ใหญ่หรือคู่ครองอาจมีเรื่องไม่เข้าใจกัน ต้องใช้ความเมตตาและสติประคับประคอง',
+        caution: 'ระวังการเดินทางไกลในพื้นที่เสี่ยง ระวังคดีความ การถูกจำกัดสิทธิ หรือความเครียดสะสมจากการแบกภาระคนเดียว',
+        remedy: 'ทำบุญปล่อยนกปล่อยปลา ไถ่ชีวิตสัตว์ ทำบุญช่วยเหลือผู้ต้องขังหรือผู้ตกทุกข์ได้ยาก และฝึกปล่อยวางภาระที่ไม่ใช่หน้าที่ตน'
+      },
+      {
+        index: 9,
+        id: 'pho_mo',
+        name: 'พ่อหมอ',
+        fullName: 'ฐานพ่อหมอ',
+        level: 'moderate',
+        tagline: 'เหน็ดเหนื่อยลงแรงมาก แต่มีผู้ใหญ่เมตตาและได้รับความไว้วางใจ',
+        scores: { work: 4, money: 3, love: 4, health: 3 },
+        overview: 'ปีนี้เป็นปีที่ต้องใช้ความรู้ สติปัญญา และแรงกายแรงใจอย่างหนักในการฝ่าฟันอุปสรรค แต่ผลลัพธ์จะออกมาดีเพราะมีผู้ใหญ่ ครูบาอาจารย์ หรือผู้มีคุณธรรมคอยเมตตาช่วยเหลือ',
+        workMoney: 'งานที่ต้องใช้ทักษะเฉพาะทาง การให้คำปรึกษา งานวิชาการ หรือการแก้ปัญหาจะโดดเด่น ได้รับความไว้วางใจสูง รายได้มาจากน้ำพักน้ำแรงโดยตรง',
+        love: 'คนรักเข้าใจและเป็นกำลังใจที่ดีในยามเหนื่อยล้า ผู้ใหญ่ทั้งสองฝ่ายเอ็นดูให้การสนับสนุน',
+        caution: 'ระวังอาการอ่อนเพลีย ปวดเมื่อยกล้ามเนื้อ หรือความเครียดจากการรับผิดชอบงานหนักเกินไป ควรจัดสมดุลเวลาพักผ่อน',
+        remedy: 'เคารพกตัญญูต่อครูบาอาจารย์ ทำบุญถวายหนังสือธรรมะ เครื่องเขียน หรือยารักษาโรคแด่พระภิกษุสงฆ์'
+      },
+      {
+        index: 10,
+        id: 'mae_mot',
+        name: 'แม่มด',
+        fullName: 'ฐานแม่มด',
+        level: 'moderate',
+        tagline: 'วาจามีเสน่ห์ ผู้ใหญ่ฝ่ายหญิงอุปถัมภ์ แต่เหนื่อยกายใจและระวังคำพูด',
+        scores: { work: 4, money: 4, love: 4, health: 3 },
+        overview: 'ดวงชะตาโดยรวมอยู่ในเกณฑ์ดีปานกลางถึงค่อนข้างดี จะมีผู้หลักผู้ใหญ่ (โดยเฉพาะสตรีผู้มีบารมี) คอยช่วยเหลืออุ้มชู มีลาภปากหรือโชคลาภเล็กน้อย แต่ต้องแลกมาด้วยความเหน็ดเหนื่อยและความอดทน',
+        workMoney: 'คำพูดและวาทศิลป์จะนำพาโอกาสและเงินทองมาให้ เหมาะกับงานเจรจา ประชาสัมพันธ์ ค้าขาย และการบริการ มีคนคอยสนับสนุนเบื้องหลัง',
+        love: 'มีเสน่ห์ต่อคนรอบข้าง ความรักมีกำลังใจดี คนโสดมีโอกาสได้รู้จักคนใหม่ๆ ผ่านการแนะนำของผู้ใหญ่',
+        caution: 'คำพูดเป็นดาบสองคม ระวังการพูดจาตรงเกินไปหรือเผลอรับปากใครโดยไม่ตั้งใจ และระวังอาการเหนื่อยล้าพักผ่อนไม่พอ',
+        remedy: 'หมั่นพูดจาไพเราะเป็นปิยวาจา ทำบุญตักบาตร ดูแลสุขภาพการนอน และทำบุญแก่แม่ชีหรือสถานสงเคราะห์สตรีและเด็ก'
+      },
+      {
+        index: 11,
+        id: 'nakkharat',
+        name: 'นาคราช',
+        fullName: 'ฐานนาคราช',
+        level: 'caution',
+        tagline: 'ระวังเจ็บไข้ได้ป่วย เลือดตกยางออก และภัยจากศัตรูที่ปองร้าย',
+        scores: { work: 3, money: 3, love: 3, health: 2 },
+        overview: 'ปีนี้ต้องใส่ใจเรื่องสุขภาพกายและอุบัติเหตุเป็นอันดับหนึ่ง ตามตำรากล่าวว่าอาจมีเกณฑ์เจ็บป่วยเรื้อรัง อุบัติเหตุเลือดตกยางออก หรือมีผู้คิดปองร้ายลับหลัง จึงต้องรอบคอบและตั้งมั่นในศีลธรรม',
+        workMoney: 'การงานพอประคองตัวไปได้ แต่ระวังคู่แข่งลับหลังหรือความลับทางการค้า การเงินควรสำรองไว้ใช้ยามฉุกเฉินและดูแลสุขภาพ',
+        love: 'อารมณ์ที่แปรปรวนหรือปัญหาสุขภาพอาจทำให้ความสัมพันธ์ตึงเครียด ควรเปิดใจขอความช่วยเหลือจากคนใกล้ชิด',
+        caution: 'ระวังโรคภัยไข้เจ็บ อุบัติเหตุทางน้ำหรือยานพาหนะ การผ่าตัดเล็กๆ น้อยๆ และหลีกเลี่ยงการวิวาทกับผู้มีอิทธิพล',
+        remedy: 'งดเว้นการเบียดเบียนชีวิตสัตว์ หมั่นทำบุญปล่อยสัตว์ ถวายสังฆทานยา รักษาศีล ๕ และตรวจสุขภาพประจำปีอย่างสม่ำเสมอ'
+      }
+    ];
+
+    // Thai Calendar Constants
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    const THAI_DAYS = [
+      { name: 'อาทิตย์', short: 'อา.', color: 'สีแดง / ชมพู', badge: 'text-rose-300 bg-rose-500/15 border-rose-400/30' },
+      { name: 'จันทร์', short: 'จ.', color: 'สีเหลือง / ครีม', badge: 'text-yellow-300 bg-yellow-500/15 border-yellow-400/30' },
+      { name: 'อังคาร', short: 'อ.', color: 'สีชมพู / ม่วง', badge: 'text-pink-300 bg-pink-500/15 border-pink-400/30' },
+      { name: 'พุธ', short: 'พ.', color: 'สีเขียว', badge: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30' },
+      { name: 'พฤหัสบดี', short: 'พฤ.', color: 'สีส้ม / ทอง', badge: 'text-orange-300 bg-orange-500/15 border-orange-400/30' },
+      { name: 'ศุกร์', short: 'ศ.', color: 'สีฟ้า / น้ำเงิน', badge: 'text-sky-300 bg-sky-500/15 border-sky-400/30' },
+      { name: 'เสาร์', short: 'ส.', color: 'สีม่วง / ดำ', badge: 'text-purple-300 bg-purple-500/15 border-purple-400/30' }
+    ];
+
+    const ZODIAC_ANIMALS = [
+      { name: 'ชวด', desc: 'หนู', element: 'ธาตุน้ำ' },
+      { name: 'ฉลู', desc: 'วัว', element: 'ธาตุดิน' },
+      { name: 'ขาล', desc: 'เสือ', element: 'ธาตุไม้' },
+      { name: 'เถาะ', desc: 'กระต่าย', element: 'ธาตุไม้' },
+      { name: 'มะโรง', desc: 'งูใหญ่', element: 'ธาตุดิน' },
+      { name: 'มะเส็ง', desc: 'งูเล็ก', element: 'ธาตุไฟ' },
+      { name: 'มะเมีย', desc: 'ม้า', element: 'ธาตุไฟ' },
+      { name: 'มะแม', desc: 'แพะ', element: 'ธาตุดิน' },
+      { name: 'วอก', desc: 'ลิง', element: 'ธาตุทอง' },
+      { name: 'ระกา', desc: 'ไก่', element: 'ธาตุทอง' },
+      { name: 'จอ', desc: 'หมา', element: 'ธาตุดิน' },
+      { name: 'กุน', desc: 'หมู', element: 'ธาตุน้ำ' }
+    ];
+
+    // Thai Solar Zodiac Ranges
+    function getThaiZodiacSign(day, month) {
+      const md = month * 100 + day;
+      if (md >= 115 && md <= 212) return 'มังกร';
+      if (md >= 213 && md <= 314) return 'กุมภ์';
+      if (md >= 315 && md <= 412) return 'มีน';
+      if (md >= 413 && md <= 514) return 'เมษ';
+      if (md >= 515 && md <= 614) return 'พฤษภ';
+      if (md >= 615 && md <= 714) return 'เมถุน';
+      if (md >= 715 && md <= 816) return 'กรกฎ';
+      if (md >= 817 && md <= 916) return 'สิงห์';
+      if (md >= 917 && md <= 1016) return 'กันย์';
+      if (md >= 1017 && md <= 1115) return 'ตุลย์';
+      if (md >= 1116 && md <= 1215) return 'พิจิก';
+      return 'ธนู';
+    }
+
+    // =========================================================================
+    // 2. STATE & CORE ASTROLOGICAL CALCULATION
+    // =========================================================================
+    const NOW = new Date();
+    const CURRENT_CE_YEAR = NOW.getFullYear();
+
+    const state = {
+      day: 15,
+      month: 4, // 1..12
+      ceYear: 1992, // พ.ศ. 2535
+      gender: 'male', // 'male' | 'female'
+      targetCeYear: CURRENT_CE_YEAR,
+      ageMode: 'yank', // 'yank' (อายุย่าง) | 'full' (อายุเต็ม)
+      inspectedIndex: null, // null = showing calculated station; number = manual preview
+      walkingTimer: null,
+      steppingIndex: null
+    };
+
+    function daysInMonth(month, ceYear) {
+      return new Date(ceYear, month, 0).getDate();
+    }
+
+    function calculateAstroData() {
+      const maxD = daysInMonth(state.month, state.ceYear);
+      const safeDay = Math.min(state.day, maxD);
+      const dob = new Date(state.ceYear, state.month - 1, safeDay);
+
+      // Reference date in targetCeYear uses today's month & day (or Dec 31 if future year? Using today's month/day gives realistic year-ahead progression)
+      const refMonth = NOW.getMonth() + 1;
+      const refDay = NOW.getDate();
+
+      let fullAge = state.targetCeYear - state.ceYear;
+      if (refMonth < state.month || (refMonth === state.month && refDay < safeDay)) {
+        fullAge -= 1;
+      }
+      if (fullAge < 0) fullAge = 0;
+
+      const yankAge = fullAge + 1;
+      const effectiveAge = state.ageMode === 'yank' ? Math.max(1, yankAge) : Math.max(1, fullAge);
+
+      // Phrommachat Index Calculation
+      // Male: Clockwise starting at 0 (เจดีย์ = age 1) -> (age - 1) % 12
+      // Female: Counter-clockwise starting at 0 (เจดีย์ = age 1) -> (12 - ((age - 1) % 12)) % 12
+      const offset = (effectiveAge - 1) % 12;
+      const stationIndex = state.gender === 'male' ? offset : (12 - offset) % 12;
+
+      const dayOfWeek = THAI_DAYS[dob.getDay()];
+      const animalIdx = ((state.ceYear - 4) % 12 + 12) % 12;
+      const animal = ZODIAC_ANIMALS[animalIdx];
+      const zodiacSign = getThaiZodiacSign(safeDay, state.month);
+
+      return {
+        safeDay,
+        dob,
+        fullAge,
+        yankAge,
+        effectiveAge,
+        stationIndex,
+        station: STATIONS[stationIndex],
+        dayOfWeek,
+        animal,
+        zodiacSign
+      };
+    }
+
+    function getStationIndexForAge(age, gender) {
+      const safeAge = Math.max(1, age);
+      const offset = (safeAge - 1) % 12;
+      return gender === 'male' ? offset : (12 - offset) % 12;
+    }
+
+    // List matching ages (e.g. 11, 23, 35, 47, 59, 71, 83) for a given station & gender
+    function getAgesForStation(stationIndex, gender) {
+      const firstAge = gender === 'male'
+        ? stationIndex + 1
+        : ((12 - stationIndex) % 12) + 1;
+      const list = [];
+      for (let a = firstAge; a <= 96; a += 12) {
+        list.push(a);
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 3. DOM INITIALIZATION
+    // =========================================================================
+    const el = {
+      birthDay: document.getElementById('birthDay'),
+      birthMonth: document.getElementById('birthMonth'),
+      birthYear: document.getElementById('birthYear'),
+      targetYear: document.getElementById('targetYear'),
+      ageMode: document.getElementById('ageMode'),
+      btnMale: document.getElementById('btnMale'),
+      btnFemale: document.getElementById('btnFemale'),
+      btnAnimateWalk: document.getElementById('btnAnimateWalk'),
+      headerCurrentYearBE: document.getElementById('headerCurrentYearBE'),
+      profileSummaryStrip: document.getElementById('profileSummaryStrip'),
+      directionSubtitle: document.getElementById('directionSubtitle'),
+      walkProgressBadge: document.getElementById('walkProgressBadge'),
+      walkProgressText: document.getElementById('walkProgressText'),
+      wheelSectorsLayer: document.getElementById('wheelSectorsLayer'),
+      directionArcLayer: document.getElementById('directionArcLayer'),
+      wheelBeaconLayer: document.getElementById('wheelBeaconLayer'),
+      hubStationTitle: document.getElementById('hubStationTitle'),
+      hubAgeLabel: document.getElementById('hubAgeLabel'),
+      hubBadgeBg: document.getElementById('hubBadgeBg'),
+      hubBadgeText: document.getElementById('hubBadgeText'),
+      previewBanner: document.getElementById('previewBanner'),
+      previewStationName: document.getElementById('previewStationName'),
+      btnBackToMyStation: document.getElementById('btnBackToMyStation'),
+      heroEmblemBox: document.getElementById('heroEmblemBox'),
+      heroIllustrationContainer: document.getElementById('heroIllustrationContainer'),
+      heroBlinkDot: document.getElementById('heroBlinkDot'),
+      heroSolidDot: document.getElementById('heroSolidDot'),
+      stationOrderBadge: document.getElementById('stationOrderBadge'),
+      stationLevelBadge: document.getElementById('stationLevelBadge'),
+      stationFallenTag: document.getElementById('stationFallenTag'),
+      stationNameTitle: document.getElementById('stationNameTitle'),
+      stationTagline: document.getElementById('stationTagline'),
+      scoreWork: document.getElementById('scoreWork'),
+      scoreMoney: document.getElementById('scoreMoney'),
+      scoreLove: document.getElementById('scoreLove'),
+      scoreHealth: document.getElementById('scoreHealth'),
+      descOverview: document.getElementById('descOverview'),
+      descWorkMoney: document.getElementById('descWorkMoney'),
+      descLove: document.getElementById('descLove'),
+      descCaution: document.getElementById('descCaution'),
+      descRemedy: document.getElementById('descRemedy'),
+      matchingAgesText: document.getElementById('matchingAgesText'),
+      calculationFormulaNote: document.getElementById('calculationFormulaNote'),
+      fiveYearOutlookGrid: document.getElementById('fiveYearOutlookGrid'),
+      allStationsGrid: document.getElementById('allStationsGrid')
+    };
+
+    function populateDropdowns() {
+      el.headerCurrentYearBE.textContent = CURRENT_CE_YEAR + 543;
+
+      // Months
+      el.birthMonth.innerHTML = THAI_MONTHS.map((m, idx) =>
+        `<option value="${idx + 1}">${m}</option>`
+      ).join('');
+      el.birthMonth.value = state.month;
+
+      // Years (from 1930 to current year)
+      let yearOpts = '';
+      for (let ce = CURRENT_CE_YEAR; ce >= 1930; ce--) {
+        const be = ce + 543;
+        yearOpts += `<option value="${ce}">พ.ศ. ${be} (${ce})</option>`;
+      }
+      el.birthYear.innerHTML = yearOpts;
+      el.birthYear.value = state.ceYear;
+
+      // Target prediction years (current - 2 to current + 10)
+      let targetOpts = '';
+      for (let ce = CURRENT_CE_YEAR - 2; ce <= CURRENT_CE_YEAR + 10; ce++) {
+        const be = ce + 543;
+        const suffix = ce === CURRENT_CE_YEAR ? ' (ปีนี้)' : '';
+        targetOpts += `<option value="${ce}">พ.ศ. ${be}${suffix}</option>`;
+      }
+      el.targetYear.innerHTML = targetOpts;
+      el.targetYear.value = state.targetCeYear;
+
+      populateDayOptions();
+    }
+
+    function populateDayOptions() {
+      const maxD = daysInMonth(state.month, state.ceYear);
+      const prev = Math.min(state.day, maxD);
+      let dayOpts = '';
+      for (let d = 1; d <= maxD; d++) {
+        dayOpts += `<option value="${d}">วันที่ ${d}</option>`;
+      }
+      el.birthDay.innerHTML = dayOpts;
+      state.day = prev;
+      el.birthDay.value = state.day;
+    }
+
+    // =========================================================================
+    // 4. SVG WHEEL RENDERING
+    // =========================================================================
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function createWedgePath(cx, cy, rInner, rOuter, startAngle, endAngle) {
+      const p1 = polarToCartesian(cx, cy, rOuter, startAngle);
+      const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
+      const p3 = polarToCartesian(cx, cy, rInner, endAngle);
+      const p4 = polarToCartesian(cx, cy, rInner, startAngle);
+      return [
+        `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+        `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+        'Z'
+      ].join(' ');
+    }
+
+    function renderWheel(astro) {
+      const cx = 300, cy = 300;
+      const rInner = 96;
+      const rOuter = 256;
+      const activeTargetIdx = astro.stationIndex;
+      const displayIdx = state.inspectedIndex !== null ? state.inspectedIndex : activeTargetIdx;
+      const isWalking = state.steppingIndex !== null;
+
+      let sectorsHtml = '';
+
+      STATIONS.forEach((st, idx) => {
+        // Center slice 0 (เจดีย์) directly at 12 o'clock (-15 deg to +15 deg)
+        const centerAngle = idx * 30;
+        const startAngle = centerAngle - 14.5;
+        const endAngle = centerAngle + 14.5;
+        const style = LEVEL_STYLES[st.level];
+
+        const isTarget = !isWalking && idx === activeTargetIdx;
+        const isStepping = isWalking && idx === state.steppingIndex;
+        const isInspected = !isWalking && state.inspectedIndex === idx && idx !== activeTargetIdx;
+
+        // Gender-specific counting number (1..12)
+        const orderNum = state.gender === 'male'
+          ? idx + 1
+          : ((12 - idx) % 12) + 1;
+
+        const wedgePath = createWedgePath(cx, cy, rInner, rOuter, startAngle, endAngle);
+
+        // Icon position (outer middle of wedge) & Label position
+        const iconPos = polarToCartesian(cx, cy, 200, centerAngle);
+        const labelPos = polarToCartesian(cx, cy, 138, centerAngle);
+        const numPos = polarToCartesian(cx, cy, 241, centerAngle);
+
+        const baseFill = isTarget
+          ? style.gradId
+          : isStepping
+            ? 'rgba(250, 204, 21, 0.34)'
+            : isInspected
+              ? 'rgba(255, 255, 255, 0.10)'
+              : 'rgba(15, 23, 42, 0.78)';
+
+        const strokeColor = isTarget
+          ? style.color
+          : isStepping
+            ? '#FDE047'
+            : isInspected
+              ? '#FDE047'
+              : 'rgba(212, 175, 55, 0.25)';
+
+        const strokeWidth = isTarget ? 2.6 : isStepping ? 2.4 : isInspected ? 2 : 1;
+        const artColor = isTarget || isStepping ? '#FEF08A' : style.color;
+
+        // Keep all labels upright horizontal; wrap long two-part Thai titles cleanly
+        const labelContent = st.id === 'thewada_turtle'
+          ? `<tspan x="${labelPos.x.toFixed(1)}" dy="-5">เทวดา</tspan><tspan x="${labelPos.x.toFixed(1)}" dy="11">ขี่เต่า</tspan>`
+          : st.id === 'khue_kha'
+            ? `<tspan x="${labelPos.x.toFixed(1)}" dy="-5">คนต้อง</tspan><tspan x="${labelPos.x.toFixed(1)}" dy="11">ขื่อคา</tspan>`
+            : st.name;
+
+        sectorsHtml += `
+          <g class="sector-wedge ${isTarget ? 'sector-target-blink' : ''} ${isStepping ? 'sector-stepping' : ''}"
+             style="${isTarget ? `--target-glow: ${style.glow};` : ''}"
+             data-station-index="${idx}"
+             role="button"
+             tabindex="0"
+             aria-label="ฐาน${st.name} ลำดับที่ ${orderNum}">
+            <path d="${wedgePath}" fill="${baseFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+            <path class="wedge-hover-overlay" d="${wedgePath}" fill="#FACC15" opacity="0" />
+
+            <!-- Order Badge Number near outer rim -->
+            <circle cx="${numPos.x.toFixed(1)}" cy="${numPos.y.toFixed(1)}" r="9.5"
+              fill="${isTarget ? style.color : '#0B101D'}"
+              stroke="${isTarget ? '#FFFFFF' : 'rgba(212,175,55,0.45)'}" stroke-width="1" />
+            <text x="${numPos.x.toFixed(1)}" y="${(numPos.y + 3.5).toFixed(1)}"
+              text-anchor="middle"
+              fill="${isTarget ? '#070A12' : '#E2E8F0'}"
+              font-size="9.5" font-weight="700">${orderNum}</text>
+
+            <!-- Custom Station Illustration -->
+            <g transform="translate(${iconPos.x.toFixed(1)}, ${iconPos.y.toFixed(1)}) scale(0.76)">
+              ${getStationArtSvg(st.id, artColor)}
+            </g>
+
+            <!-- Station Name (upright horizontal for effortless reading) -->
+            <text x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}"
+              text-anchor="middle" dominant-baseline="central"
+              fill="${isTarget || isStepping ? '#FFFFFF' : '#CBD5E1'}"
+              font-family="'Noto Sans Thai', sans-serif"
+              font-size="${st.name.length > 7 ? '9.8' : '10.6'}"
+              font-weight="${isTarget ? '700' : '600'}">
+              ${labelContent}
+            </text>
+          </g>
+        `;
+      });
+
+      el.wheelSectorsLayer.innerHTML = sectorsHtml;
+
+      // Render Direction Arc around Center Hub (showing clockwise vs counter-clockwise)
+      const isMale = state.gender === 'male';
+      const arcSweep = isMale ? 1 : 0; // 1 = clockwise, 0 = counter-clockwise
+      const arcStart = isMale ? polarToCartesian(cx, cy, 92, 18) : polarToCartesian(cx, cy, 92, 342);
+      const arcEnd = isMale ? polarToCartesian(cx, cy, 92, 75) : polarToCartesian(cx, cy, 92, 285);
+      const arrowTip = isMale ? polarToCartesian(cx, cy, 92, 80) : polarToCartesian(cx, cy, 92, 280);
+      const arrowIn = isMale ? polarToCartesian(cx, cy, 87, 72) : polarToCartesian(cx, cy, 87, 288);
+      const arrowOut = isMale ? polarToCartesian(cx, cy, 97, 72) : polarToCartesian(cx, cy, 97, 288);
+
+      el.directionArcLayer.innerHTML = `
+        <path d="M ${arcStart.x.toFixed(1)} ${arcStart.y.toFixed(1)} A 92 92 0 0 ${arcSweep} ${arcEnd.x.toFixed(1)} ${arcEnd.y.toFixed(1)}"
+          fill="none" stroke="#FACC15" stroke-width="2" stroke-opacity="0.75" stroke-linecap="round" />
+        <polygon points="${arrowTip.x.toFixed(1)},${arrowTip.y.toFixed(1)} ${arrowIn.x.toFixed(1)},${arrowIn.y.toFixed(1)} ${arrowOut.x.toFixed(1)},${arrowOut.y.toFixed(1)}"
+          fill="#FACC15" opacity="0.9" />
+      `;
+
+      // Render Blinking Beacon directly over the fallen station (or stepping point)
+      const beaconIdx = isWalking ? state.steppingIndex : activeTargetIdx;
+      const beaconStation = STATIONS[beaconIdx];
+      const beaconStyle = LEVEL_STYLES[beaconStation.level];
+      const beaconCenter = polarToCartesian(cx, cy, 200, beaconIdx * 30);
+      const rimMarker = polarToCartesian(cx, cy, 265, beaconIdx * 30);
+
+      if (isWalking) {
+        el.wheelBeaconLayer.innerHTML = `
+          <circle cx="${beaconCenter.x.toFixed(1)}" cy="${beaconCenter.y.toFixed(1)}" r="26"
+            fill="none" stroke="#FDE047" stroke-width="2.5" opacity="0.9" />
+        `;
+      } else {
+        el.wheelBeaconLayer.innerHTML = `
+          <!-- Expanding sonar rings at the fallen illustration -->
+          <circle cx="${beaconCenter.x.toFixed(1)}" cy="${beaconCenter.y.toFixed(1)}" r="10"
+            fill="none" stroke="${beaconStyle.color}" class="beacon-ripple-1" />
+          <circle cx="${beaconCenter.x.toFixed(1)}" cy="${beaconCenter.y.toFixed(1)}" r="10"
+            fill="none" stroke="#FEF08A" class="beacon-ripple-2" />
+
+          <!-- Outer rim blinking diamond beacon (outer g handles translation, inner polygon handles scale) -->
+          <g transform="translate(${rimMarker.x.toFixed(1)}, ${rimMarker.y.toFixed(1)})">
+            <polygon points="0,-9 7,0 0,9 -7,0" fill="${beaconStyle.color}" stroke="#FFFFFF" stroke-width="1.5" class="beacon-core-blink" />
+          </g>
+        `;
+      }
+
+      // Attach click/keyboard handlers to sectors
+      el.wheelSectorsLayer.querySelectorAll('.sector-wedge').forEach(node => {
+        const handler = () => {
+          const idx = Number(node.getAttribute('data-station-index'));
+          state.inspectedIndex = idx === astro.stationIndex ? null : idx;
+          renderAll(false);
+        };
+        node.addEventListener('click', handler);
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handler();
+          }
+        });
+      });
+
+      // Center Hub updates (shows either walking station or active target station)
+      const hubStation = STATIONS[displayIdx];
+      const hubStyle = LEVEL_STYLES[hubStation.level];
+      el.hubStationTitle.textContent = hubStation.name;
+      el.hubAgeLabel.textContent = state.inspectedIndex !== null && state.inspectedIndex !== activeTargetIdx
+        ? '(กำลังดูข้อมูลฐาน)'
+        : `${state.ageMode === 'yank' ? 'อายุย่าง' : 'อายุเต็ม'} ${astro.effectiveAge} ปี`;
+      el.hubBadgeBg.setAttribute('fill', hubStyle.hubBg);
+      el.hubBadgeBg.setAttribute('stroke', hubStyle.hubStroke);
+      el.hubBadgeText.setAttribute('fill', hubStyle.hubText);
+      el.hubBadgeText.textContent = hubStyle.shortLabel;
+    }
+
+    // =========================================================================
+    // 5. RENDER DETAILS, PROFILE, 5-YEAR OUTLOOK, ALL 12 GRID
+    // =========================================================================
+    function renderStars(count) {
+      return '★'.repeat(count) + '☆'.repeat(5 - count);
+    }
+
+    function renderAll(resetInspect = true) {
+      if (resetInspect) state.inspectedIndex = null;
+
+      const astro = calculateAstroData();
+      const displayIdx = state.inspectedIndex !== null ? state.inspectedIndex : astro.stationIndex;
+      const station = STATIONS[displayIdx];
+      const style = LEVEL_STYLES[station.level];
+      const isMyTarget = displayIdx === astro.stationIndex;
+
+      // Gender toggle active styles
+      if (state.gender === 'male') {
+        el.btnMale.className = 'gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-bold bg-gradient-to-r from-sky-500/30 to-gold-500/30 text-white border border-gold-400/50 shadow-sm cursor-pointer';
+        el.btnFemale.className = 'gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white cursor-pointer';
+        el.directionSubtitle.textContent = 'เพศชาย: เริ่มนับปีที่ ๑ ที่ "เจดีย์" วนขวา (ตามเข็มนาฬิกา)';
+      } else {
+        el.btnFemale.className = 'gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-bold bg-gradient-to-r from-pink-500/30 to-gold-500/30 text-white border border-gold-400/50 shadow-sm cursor-pointer';
+        el.btnMale.className = 'gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white cursor-pointer';
+        el.directionSubtitle.textContent = 'เพศหญิง: เริ่มนับปีที่ ๑ ที่ "เจดีย์" วนซ้าย (ทวนเข็มนาฬิกา)';
+      }
+
+      // Profile Summary Strip
+      el.profileSummaryStrip.innerHTML = `
+        <div class="bg-obsidian-950/70 border border-white/10 rounded-xl px-3 py-2">
+          <div class="text-slate-400 text-[11px]">วันเกิด</div>
+          <div class="font-semibold text-white mt-0.5 flex items-center gap-1.5">
+            <span>วัน${astro.dayOfWeek.name}</span>
+            <span class="px-1.5 py-0.2 rounded text-[10px] border ${astro.dayOfWeek.badge}">${astro.dayOfWeek.color}</span>
+          </div>
+        </div>
+        <div class="bg-obsidian-950/70 border border-white/10 rounded-xl px-3 py-2">
+          <div class="text-slate-400 text-[11px]">ปีนักษัตร</div>
+          <div class="font-semibold text-gold-300 mt-0.5">ปี${astro.animal.name} (${astro.animal.desc}) • ${astro.animal.element}</div>
+        </div>
+        <div class="bg-obsidian-950/70 border border-white/10 rounded-xl px-3 py-2">
+          <div class="text-slate-400 text-[11px]">ราศี (สุริยคติไทย)</div>
+          <div class="font-semibold text-sky-300 mt-0.5">ราศี${astro.zodiacSign}</div>
+        </div>
+        <div class="bg-obsidian-950/70 border border-white/10 rounded-xl px-3 py-2">
+          <div class="text-slate-400 text-[11px]">อายุเต็ม / อายุย่าง</div>
+          <div class="font-semibold text-white mt-0.5">${astro.fullAge} ปี / <span class="text-gold-300">ย่าง ${astro.yankAge} ปี</span></div>
+        </div>
+        <div class="bg-obsidian-950/70 border border-white/10 rounded-xl px-3 py-2">
+          <div class="text-slate-400 text-[11px]">เกณฑ์ที่ใช้นับ</div>
+          <div class="font-semibold text-emerald-300 mt-0.5">${astro.effectiveAge} ปี (${state.ageMode === 'yank' ? 'อายุย่าง' : 'อายุเต็ม'})</div>
+        </div>
+        <div class="bg-obsidian-950/70 border border-gold-500/30 rounded-xl px-3 py-2">
+          <div class="text-slate-400 text-[11px]">ผลลัพธ์ปี พ.ศ. ${state.targetCeYear + 543}</div>
+          <div class="font-bold mt-0.5" style="color:${LEVEL_STYLES[astro.station.level].color}">ตกฐาน "${astro.station.name}"</div>
+        </div>
+      `;
+
+      // Preview Banner
+      if (!isMyTarget) {
+        el.previewBanner.classList.remove('hidden');
+        el.previewBanner.classList.add('flex');
+        el.previewStationName.textContent = station.fullName;
+      } else {
+        el.previewBanner.classList.add('hidden');
+        el.previewBanner.classList.remove('flex');
+      }
+
+      // Hero Illustration Card
+      el.heroEmblemBox.style.borderColor = style.color;
+      el.heroEmblemBox.style.setProperty('--hero-glow', style.glow);
+      el.heroBlinkDot.style.backgroundColor = style.color;
+      el.heroSolidDot.style.backgroundColor = style.color;
+      el.heroIllustrationContainer.innerHTML = `
+        <svg viewBox="-28 -28 56 56" class="w-full h-full drop-shadow-[0_0_12px_rgba(255,255,255,0.2)]">
+          ${getStationArtSvg(station.id, style.color)}
+        </svg>
+      `;
+
+      const orderForGender = state.gender === 'male'
+        ? station.index + 1
+        : ((12 - station.index) % 12) + 1;
+
+      el.stationOrderBadge.textContent = `ลำดับที่ ${orderForGender} (${state.gender === 'male' ? 'วนขวา' : 'วนซ้าย'})`;
+      el.stationLevelBadge.className = `px-3 py-0.5 rounded-full text-xs font-bold border ${style.badgeBg}`;
+      el.stationLevelBadge.textContent = style.label;
+
+      if (isMyTarget) {
+        el.stationFallenTag.classList.remove('hidden');
+        el.stationFallenTag.classList.add('inline-flex');
+      } else {
+        el.stationFallenTag.classList.add('hidden');
+        el.stationFallenTag.classList.remove('inline-flex');
+      }
+
+      el.stationNameTitle.textContent = station.fullName;
+      el.stationTagline.textContent = station.tagline;
+
+      el.scoreWork.textContent = renderStars(station.scores.work);
+      el.scoreMoney.textContent = renderStars(station.scores.money);
+      el.scoreLove.textContent = renderStars(station.scores.love);
+      el.scoreHealth.textContent = renderStars(station.scores.health);
+
+      el.descOverview.textContent = station.overview;
+      el.descWorkMoney.textContent = station.workMoney;
+      el.descLove.textContent = station.love;
+      el.descCaution.textContent = station.caution;
+      el.descRemedy.textContent = station.remedy;
+
+      const matchingAges = getAgesForStation(station.index, state.gender);
+      el.matchingAgesText.textContent = `อายุที่ตกฐานนี้ (${state.gender === 'male' ? 'ชาย' : 'หญิง'}): ${matchingAges.join(', ')} ปี`;
+      el.calculationFormulaNote.textContent = `นับจาก "เจดีย์" = 1 → ครบ ${astro.effectiveAge} รอบ`;
+
+      // 5-Year Outlook Strip
+      let outlookHtml = '';
+      for (let i = 0; i < 5; i++) {
+        const yrCe = CURRENT_CE_YEAR + i;
+        const yrBe = yrCe + 543;
+        const refM = NOW.getMonth() + 1;
+        const refD = NOW.getDate();
+        let fAge = yrCe - state.ceYear;
+        if (refM < state.month || (refM === state.month && refD < astro.safeDay)) fAge -= 1;
+        fAge = Math.max(0, fAge);
+        const eff = state.ageMode === 'yank' ? Math.max(1, fAge + 1) : Math.max(1, fAge);
+        const stIdx = getStationIndexForAge(eff, state.gender);
+        const stObj = STATIONS[stIdx];
+        const stStyle = LEVEL_STYLES[stObj.level];
+        const isSelectedYr = yrCe === state.targetCeYear;
+
+        outlookHtml += `
+          <button type="button" data-target-year="${yrCe}"
+            class="outlook-yr-btn text-left p-3 rounded-xl border transition-all cursor-pointer ${
+              isSelectedYr
+                ? 'bg-gold-500/15 border-gold-400 shadow-md shadow-gold-500/10'
+                : 'bg-obsidian-950/60 border-white/10 hover:border-gold-500/40'
+            }">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>พ.ศ. ${yrBe}</span>
+              <span class="w-2 h-2 rounded-full" style="background:${stStyle.color}"></span>
+            </div>
+            <div class="font-bold text-sm text-white mt-1 truncate">${stObj.name}</div>
+            <div class="text-[11px] mt-0.5" style="color:${stStyle.color}">${eff} ปี • ${stStyle.shortLabel}</div>
+          </button>
+        `;
+      }
+      el.fiveYearOutlookGrid.innerHTML = outlookHtml;
+
+      el.fiveYearOutlookGrid.querySelectorAll('.outlook-yr-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const yr = Number(btn.getAttribute('data-target-year'));
+          state.targetCeYear = yr;
+          el.targetYear.value = yr;
+          renderAll(true);
+        });
+      });
+
+      // All 12 Stations Quick Reference Grid
+      el.allStationsGrid.innerHTML = STATIONS.map((st, idx) => {
+        const stStyle = LEVEL_STYLES[st.level];
+        const isFallen = idx === astro.stationIndex;
+        const isCurrentInspect = idx === displayIdx;
+        return `
+          <button type="button" data-ref-index="${idx}"
+            class="ref-station-btn group relative text-left p-3 rounded-xl border transition-all cursor-pointer ${
+              isFallen
+                ? 'bg-obsidian-900 border-2 shadow-lg'
+                : isCurrentInspect
+                  ? 'bg-obsidian-800/80 border-gold-400/60'
+                  : 'bg-obsidian-950/60 border-white/10 hover:border-gold-500/40'
+            }"
+            style="${isFallen ? `border-color:${stStyle.color}; box-shadow: 0 0 18px ${stStyle.glow.replace('0.78', '0.28').replace('0.85', '0.28')}` : ''}">
+            ${isFallen ? `<span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full animate-ping" style="background:${stStyle.color}"></span><span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full" style="background:${stStyle.color}"></span>` : ''}
+            <div class="w-10 h-10 rounded-lg bg-obsidian-950/90 border border-white/10 flex items-center justify-center p-1.5 mb-2">
+              <svg viewBox="-28 -28 56 56" class="w-full h-full">
+                ${getStationArtSvg(st.id, stStyle.color)}
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white group-hover:text-gold-200">${st.name}</div>
+            <div class="text-[11px] font-medium mt-0.5" style="color:${stStyle.color}">${stStyle.shortLabel}</div>
+          </button>
+        `;
+      }).join('');
+
+      el.allStationsGrid.querySelectorAll('.ref-station-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-ref-index'));
+          state.inspectedIndex = idx === astro.stationIndex ? null : idx;
+          renderAll(false);
+          document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      // Render Wheel
+      renderWheel(astro);
+    }
+
+    // =========================================================================
+    // 6. STEP-BY-STEP COUNTING ANIMATION AROUND THE WHEEL
+    // =========================================================================
+    function playCountingWalk() {
+      if (state.walkingTimer) {
+        clearInterval(state.walkingTimer);
+        state.walkingTimer = null;
+      }
+
+      const astro = calculateAstroData();
+      state.inspectedIndex = null;
+
+      // Determine step path up to effectiveAge (if age > 24, fast-forward full cycles then step final cycle clearly)
+      const totalAge = astro.effectiveAge;
+      const stepsToAnimate = totalAge <= 16 ? totalAge : 12 + ((totalAge - 1) % 12) + 1;
+      const startCounter = totalAge <= 16 ? 1 : totalAge - stepsToAnimate + 1;
+
+      let currentStep = 0;
+      el.walkProgressBadge.classList.remove('hidden');
+      el.walkProgressBadge.classList.add('inline-flex');
+
+      const stepDelay = Math.max(65, Math.min(140, Math.floor(1350 / stepsToAnimate)));
+
+      const tick = () => {
+        currentStep++;
+        const ageNum = startCounter + currentStep - 1;
+        state.steppingIndex = getStationIndexForAge(ageNum, state.gender);
+        el.walkProgressText.textContent = `กำลังนับปีที่ ${ageNum} (${STATIONS[state.steppingIndex].name})`;
+        renderWheel(astro);
+
+        if (currentStep >= stepsToAnimate) {
+          clearInterval(state.walkingTimer);
+          state.walkingTimer = null;
+          state.steppingIndex = null;
+          el.walkProgressBadge.classList.add('hidden');
+          el.walkProgressBadge.classList.remove('inline-flex');
+          renderAll(true);
+        }
+      };
+
+      tick();
+      if (stepsToAnimate > 1) {
+        state.walkingTimer = setInterval(tick, stepDelay);
+      } else {
+        setTimeout(() => {
+          state.steppingIndex = null;
+          el.walkProgressBadge.classList.add('hidden');
+          el.walkProgressBadge.classList.remove('inline-flex');
+          renderAll(true);
+        }, 350);
+      }
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & BOOTSTRAP
+    // =========================================================================
+    el.birthDay.addEventListener('change', () => {
+      state.day = Number(el.birthDay.value);
+      renderAll(true);
+    });
+
+    el.birthMonth.addEventListener('change', () => {
+      state.month = Number(el.birthMonth.value);
+      populateDayOptions();
+      renderAll(true);
+    });
+
+    el.birthYear.addEventListener('change', () => {
+      state.ceYear = Number(el.birthYear.value);
+      populateDayOptions();
+      renderAll(true);
+    });
+
+    el.targetYear.addEventListener('change', () => {
+      state.targetCeYear = Number(el.targetYear.value);
+      renderAll(true);
+    });
+
+    el.ageMode.addEventListener('change', () => {
+      state.ageMode = el.ageMode.value;
+      renderAll(true);
+    });
+
+    el.btnMale.addEventListener('click', () => {
+      if (state.gender !== 'male') {
+        state.gender = 'male';
+        renderAll(true);
+      }
+    });
+
+    el.btnFemale.addEventListener('click', () => {
+      if (state.gender !== 'female') {
+        state.gender = 'female';
+        renderAll(true);
+      }
+    });
+
+    el.btnAnimateWalk.addEventListener('click', () => {
+      playCountingWalk();
+    });
+
+    el.btnBackToMyStation.addEventListener('click', () => {
+      state.inspectedIndex = null;
+      renderAll(false);
+    });
+
+    // Boot
+    populateDropdowns();
+    renderAll(true);
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+
+</html>
