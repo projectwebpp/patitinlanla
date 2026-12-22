@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="โปรแกรมดูวันดีวันเสียฉบับล้านนา ตรวจวันเสีย วันจม วันฟู ดิถีขึ้น-แรม และยามดีประจำวัน" />
+  <title>โปรแกรมดูวันดีวันเสียฉบับล้านนา | โหราศาสตร์ล้านนา</title>
+
+  <!-- Thai Google Fonts matching ตำราพรหมชาติ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif Thai"', 'Georgia', 'serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#070A12',
+              900: '#0B101D',
+              850: '#101729',
+              800: '#162038',
+            },
+            gold: {
+              200: '#FEF08A',
+              300: '#FDE047',
+              400: '#FACC15',
+              500: '#D4AF37',
+              600: '#B5891C',
+              700: '#8A630F',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons & SweetAlert2 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', system-ui, sans-serif;
+      background-color: #070A12;
+      color: #F3F4F6;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%),
+        radial-gradient(circle at 15% 40%, rgba(56, 189, 248, 0.06), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(212, 175, 55, 0.07), transparent 45%);
+      min-height: 100vh;
+    }
+
+    .font-serif-thai {
+      font-family: 'Noto Serif Thai', serif;
+    }
+
+    .bg-thai-grid {
+      background-image: radial-gradient(rgba(212, 175, 55, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(16, 23, 41, 0.88) 0%, rgba(10, 14, 26, 0.94) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(18px);
+    }
+
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+    }
+
+    .sacred-input {
+      background-color: rgba(7, 10, 18, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: #F9FAFB;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sacred-input:focus {
+      outline: none;
+      border-color: #FACC15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+    }
+
+    /* SweetAlert2 Theme Override matching Obsidian & Gold */
+    .swal2-popup.sacred-swal {
+      background: linear-gradient(160deg, #101729 0%, #070A12 100%) !important;
+      color: #F3F4F6 !important;
+      border: 1px solid rgba(212, 175, 55, 0.4) !important;
+      border-radius: 1.25rem !important;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
+      font-family: 'Noto Sans Thai', sans-serif !important;
+    }
+
+    .swal2-popup.sacred-swal .swal2-title {
+      color: #FDE047 !important;
+      font-family: 'Noto Serif Thai', serif !important;
+      font-size: 1.35rem !important;
+    }
+
+    .swal2-popup.sacred-swal .swal2-html-container {
+      color: #E2E8F0 !important;
+      line-height: 1.75 !important;
+      font-size: 0.95rem !important;
+    }
+
+    .swal2-popup.sacred-swal .swal2-confirm {
+      background: linear-gradient(90deg, #D4AF37, #F59E0B) !important;
+      color: #070A12 !important;
+      font-weight: 700 !important;
+      border-radius: 0.75rem !important;
+      padding: 0.6rem 1.75rem !important;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25) !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #070A12;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.55);
+    }
+  </style>
+</head>
+
+<body class="bg-thai-grid antialiased selection:bg-gold-500/30 selection:text-gold-200">
+
+  <!-- Top Navigation / Header -->
+  <header class="border-b border-gold-500/20 bg-obsidian-950/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div
+          class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400/20 to-gold-700/20 border border-gold-400/40 flex items-center justify-center shadow-lg shadow-gold-500/10">
+          <svg viewBox="0 0 36 36" class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="18" cy="18" r="13" />
+            <path d="M18 5 A13 13 0 0 0 18 31 A8 13 0 0 1 18 5 Z" fill="currentColor" fill-opacity="0.3" />
+            <circle cx="24" cy="13" r="1.6" fill="currentColor" />
+            <circle cx="25" cy="21" r="1.1" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1
+            class="font-serif-thai text-xl sm:text-2xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-gold-200 via-gold-400 to-amber-200">
+            วันดีวันเสียฉบับล้านนา
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">
+            โปรแกรมดูวันดีวันเสียฉบับล้านนา [v.1.0] • ตรวจวันเสีย วันจม วันฟู และยามดีประจำวัน
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <a href="index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-obsidian-900/90 hover:bg-gold-500/15 border border-gold-500/30 text-gold-300 transition-colors">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+          <span>ตำราพรหมชาติ ๑๒ ฐาน</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Intro Banner -->
+    <section
+      class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div
+          class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-300"></i>
+        </div>
+        <div>
+          <h2 class="font-serif-thai text-base font-bold text-gold-200">
+            ศาสตร์พยากรณ์ฤกษ์ยามล้านนาโบราณ
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            เลือกเดือน ดิถีขึ้น-แรม และวันประจำสัปดาห์ ระบบจะแสดงผลทันทีบนหน้าจอพร้อมป๊อปอัปสรุปเมื่อกดปุ่ม
+          </p>
+        </div>
+      </div>
+      <span
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        ฉบับล้านนา [v.1.0]
+      </span>
+    </section>
+
+    <!-- Grid for Section 1 (Month Waste/Jom/Fu) & Section 2 (Lunar Day 1-15) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- CARD 1: เดือน - วันเสีย / วันจม / วันฟู -->
+      <section class="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="font-serif-thai text-lg font-bold text-gold-300 flex items-center gap-2">
+              <i data-lucide="calendar-days" class="w-5 h-5 text-gold-400"></i>
+              ๑. ตรวจวันเสีย • วันจม • วันฟู ประจำเดือน
+            </h2>
+            <span
+              class="text-[11px] text-slate-400 bg-obsidian-950/70 border border-white/10 px-2.5 py-0.5 rounded-full">
+              ปฏิทินเหนือ-กลาง
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label for="g" class="block text-xs font-medium text-gold-300/90 mb-1.5">
+                เลือกเดือนสากล
+              </label>
+              <select id="g" name="g" class="sacred-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                <option>มกราคม</option>
+                <option>กุมภาพันธ์</option>
+                <option>มีนาคม</option>
+                <option>เมษายน</option>
+                <option>พฤษภาคม</option>
+                <option>มิถุนายน</option>
+                <option>กรกฎาคม</option>
+                <option>สิงหาคม</option>
+                <option>กันยายน</option>
+                <option>ตุลาคม</option>
+                <option>พฤศจิกายน</option>
+                <option>ธันวาคม</option>
+              </select>
+            </div>
+            <button type="button" onclick="wasteday()"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-obsidian-950 font-bold text-sm shadow-lg shadow-gold-500/20 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              <span>แสดงผลวันเสีย</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Result Preview 1 -->
+        <div id="monthLiveResult" class="bg-obsidian-950/70 border border-gold-500/20 rounded-xl p-4 space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- CARD 2: ดิถีขึ้น-แรม ๑ ค่ำ - ๑๕ ค่ำ -->
+      <section class="lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="font-serif-thai text-lg font-bold text-gold-300 flex items-center gap-2">
+              <i data-lucide="moon" class="w-5 h-5 text-gold-400"></i>
+              ๒. ตรวจดิถีเดือนขึ้น-แรม
+            </h2>
+            <span
+              class="text-[11px] text-slate-400 bg-obsidian-950/70 border border-white/10 px-2.5 py-0.5 rounded-full">
+              ๑–๑๕ ค่ำ
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label for="g2" class="block text-xs font-medium text-gold-300/90 mb-1.5">
+                เลือกวันขึ้น-แรม
+              </label>
+              <select id="g2" name="g2" class="sacred-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                <option>๑ค่ำ</option>
+                <option>๒ค่ำ</option>
+                <option>๓ค่ำ</option>
+                <option>๔ค่ำ</option>
+                <option>๕ค่ำ</option>
+                <option>๖ค่ำ</option>
+                <option>๗ค่ำ</option>
+                <option>๘ค่ำ</option>
+                <option>๙ค่ำ</option>
+                <option>๑๐ค่ำ</option>
+                <option>๑๑ค่ำ</option>
+                <option>๑๒ค่ำ</option>
+                <option>๑๓ค่ำ</option>
+                <option>๑๔ค่ำ</option>
+                <option>๑๕ค่ำ</option>
+              </select>
+            </div>
+            <button type="button" onclick="goup()"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-obsidian-950 font-bold text-sm shadow-lg shadow-gold-500/20 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>ดูผล</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Result Preview 2 -->
+        <div id="lunarLiveResult"
+          class="bg-obsidian-950/70 border border-gold-500/20 rounded-xl p-4 flex-1 flex flex-col justify-center">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- CARD 3: วิธีหายามดีประจำวัน -->
+    <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1 max-w-2xl">
+          <h2 class="font-serif-thai text-lg font-bold text-gold-300 flex items-center gap-2">
+            <i data-lucide="sun-moon" class="w-5 h-5 text-gold-400"></i>
+            ๓. วิธีหายามดีประจำวันทั้ง ๗
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            เมื่อเราหาวันดีได้แล้ว ต่อไปควรหายามดี การหายามดีนี้สำคัญมาก เพราะยามของวันเดือนทั้งหมด
+            ฉะนั้นควรเลือกเอาแต่ยามเวลาดีๆ
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end lg:w-96 shrink-0">
+          <div class="flex-1">
+            <label for="g3" class="block text-xs font-medium text-gold-300/90 mb-1.5">
+              กรุณาเลือกวัน
+            </label>
+            <select id="g3" name="g3" class="sacred-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+              <option>อาทิตย์</option>
+              <option>จันทร์</option>
+              <option>อังคาร</option>
+              <option>พุธ</option>
+              <option>พฤหัสบดี</option>
+              <option>ศุกร์</option>
+              <option>เสาร์</option>
+            </select>
+          </div>
+          <button type="button" onclick="day()"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-obsidian-950 font-bold text-sm shadow-lg shadow-gold-500/20 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span>ดูยาม</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="gold-divider"></div>
+
+      <!-- Live Yam Timeline Grid -->
+      <div id="yamLiveResult" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer
+      class="glass-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>
+        © 2020 Copyright: <span class="text-gold-300 font-semibold">พัฒนาโดย: หนานแก้วฅนเมืองละกอน</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span>ปรับโฉมร่วมสมัยเข้าชุดตำราพรหมชาติ</span>
+        <a href="index.html" class="text-gold-300 hover:text-gold-200 underline underline-offset-4">
+          ไปยังหน้าตำราพรหมชาติ →
+        </a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA TABLES (Preserved 100% from original Lanna calendar logic)
+    // =========================================================================
+    const MONTH_DATA = {
+      'ตุลาคม': {
+        title: 'เดือนเกี๋ยง, ระวิ-จั๋นตัง',
+        waste: 'วันอาทิตย์ กับ วันจันทร์',
+        thaiMonth: '๑เหนือ ตรงกับเดือน ๑๑ใต้ (ภาคกลาง)',
+        intl: 'ตุลาคม',
+        jom: 'วันศุกร์',
+        fu: 'วันจันทร์'
+      },
+      'กุมภาพันธ์': {
+        title: 'เดือนห้า, ระวิ-จั๋นตัง',
+        waste: 'วันอาทิตย์ กับ วันจันทร์',
+        thaiMonth: '๕เหนือ ตรงกับเดือน ๓ใต้ (ภาคกลาง)',
+        intl: 'กุมภาพันธ์',
+        jom: 'วันเสาร์',
+        fu: 'วันศุกร์'
+      },
+      'มิถุนายน': {
+        title: 'เดือนเก้า, ระวิ-จั๋นตัง',
+        waste: 'วันอาทิตย์ กับ วันจันทร์',
+        thaiMonth: '๙เหนือ ตรงกับเดือน ๗ใต้ (ภาคกลาง)',
+        intl: 'มิถุนายน',
+        jom: 'วันจันทร์',
+        fu: 'วันพฤหัสบดี'
+      },
+      'พฤศจิกายน': {
+        title: 'เดือนยี่, อังการัง',
+        waste: 'วันอังคาร วันเดียว',
+        thaiMonth: '๒เหนือ ตรงกับเดือน ๑๒ใต้ (ภาคกลาง)',
+        intl: 'พฤศจิกายน',
+        jom: 'วันอาทิตย์',
+        fu: 'วันอังคาร'
+      },
+      'มีนาคม': {
+        title: 'เดือนหก, อังการัง',
+        waste: 'วันอังคาร วันเดียว',
+        thaiMonth: '๖เหนือ ตรงกับเดือน ๔ใต้ (ภาคกลาง)',
+        intl: 'มีนาคม',
+        jom: 'วันพุธ',
+        fu: 'วันเสาร์'
+      },
+      'กรกฎาคม': {
+        title: 'เดือนสิบ, อังการัง',
+        waste: 'วันอังคาร วันเดียว',
+        thaiMonth: '๖เหนือ ตรงกับเดือน ๔ใต้ (ภาคกลาง)',
+        intl: 'กรกฎาคม',
+        jom: 'วันพุธ',
+        fu: 'วันเสาร์'
+      },
+      'ธันวาคม': {
+        title: 'เดือนสาม, โสรี-กุรุ',
+        waste: 'วันเสาร์ กับ วันพฤหัสบดี',
+        thaiMonth: '๓เหนือ ตรงกับเดือน ๑ใต้ (ภาคกลาง)',
+        intl: 'ธันวาคม',
+        jom: 'วันอาทิตย์',
+        fu: 'วันพุธ'
+      },
+      'เมษายน': {
+        title: 'เดือนเจ็ด, โสรี-กุรุ',
+        waste: 'วันเสาร์ กับ วันพฤหัสบดี',
+        thaiMonth: '๗เหนือ ตรงกับเดือน ๕ใต้ (ภาคกลาง)',
+        intl: 'เมษายน',
+        jom: 'วันพฤหัสบดี',
+        fu: 'วันอาทิตย์'
+      },
+      'สิงหาคม': {
+        title: 'เดือนสิบเอ็ด, โสรี-กุรุ',
+        waste: 'วันเสาร์ กับ วันพฤหัสบดี',
+        thaiMonth: '๑๑เหนือ ตรงกับเดือน ๙ใต้ (ภาคกลาง)',
+        intl: 'สิงหาคม',
+        jom: 'วันพุธ',
+        fu: 'วันเสาร์'
+      },
+      'มกราคม': {
+        title: 'เดือนสี่, สุโข-พุทธา',
+        waste: 'วันเสาร์ กับ วันพฤหัสบดี',
+        thaiMonth: '๔เหนือ ตรงกับเดือน ๒ใต้ (ภาคกลาง)',
+        intl: 'มกราคม',
+        jom: 'วันจันทร์',
+        fu: 'วันพฤหัสบดี'
+      },
+      'พฤษภาคม': {
+        title: 'เดือนแปด, สุโข-พุทธา',
+        waste: 'วันเสาร์ กับ วันพฤหัสบดี',
+        thaiMonth: '๘เหนือ ตรงกับเดือน ๖ใต้ (ภาคกลาง)',
+        intl: 'พฤษภาคม',
+        jom: 'วันอาทิตย์',
+        fu: 'วันพุธ'
+      },
+      'กันยายน': {
+        title: 'เดือนสิบสอง, สุโข-พุทธา',
+        waste: 'วันเสาร์ กับ วันพฤหัสบดี',
+        thaiMonth: '๑๒เหนือ ตรงกับเดือน ๑๐ใต้ (ภาคกลาง)',
+        intl: 'กันยายน',
+        jom: 'วันพฤหัสบดี',
+        fu: 'วันอาทิตย์'
+      }
+    };
+
+    const LUNAR_DATA = {
+      '๑ค่ำ': { good: true, title: 'วันดี', text: '๑ค่ำ ช้างแก้ว ขึ้นสู่โรงธรรม' },
+      '๒ค่ำ': { good: false, title: 'วันไม่ดี', text: '๒ค่ำ ฟังธรรมกลางป่าช้า' },
+      '๓ค่ำ': { good: true, title: 'วันดี', text: '๓ค่ำ ล้างมือถ้าคอยกิน' },
+      '๔ค่ำ': { good: false, title: 'วันไม่ดี', text: '๔ค่ำ นอนปลายตีนตากแดด' },
+      '๕ค่ำ': { good: false, title: 'วันไม่ดี', text: '๕ค่ำ ผีแวดล้อมปองเอา' },
+      '๖ค่ำ': { good: true, title: 'วันดี', text: '๖ค่ำ ลงสำเภาไปค้า' },
+      '๗ค่ำ': { good: false, title: 'วันไม่ดี', text: '๗ค่ำ เคราะห์อยู่ถ้าคอยจน' },
+      '๘ค่ำ': { good: false, title: 'วันไม่ดี', text: '๘ค่ำ สาระวนบ่เมี้ยน' },
+      '๙ค่ำ': { good: false, title: 'วันไม่ดี', text: '๙ค่ำ ถูกเสี้ยนพระราม' },
+      '๑๐ค่ำ': { good: false, title: 'วันไม่ดี', text: '๑๐ค่ำ หาความงามบ่ได้' },
+      '๑๑ค่ำ': { good: true, title: 'วันดี', text: '๑๑ค่ำ ขี้ไร้เกิดเป็นดี' },
+      '๑๒ค่ำ': { good: false, title: 'วันไม่ดี', text: '๑๒ค่ำ บ่มีดีสักหยาด' },
+      '๑๓ค่ำ': { good: true, title: 'วันดี', text: '๑๓ค่ำ ไชยะปราบชมพู' },
+      '๑๔ค่ำ': { good: false, title: 'วันไม่ดี', text: '๑๔ค่ำ ศัตรูปองร้าย' },
+      '๑๕ค่ำ': { good: false, title: 'วันไม่ดี', text: '๑๕ค่ำ ผีหัวหลวงปองเอา' }
+    };
+
+    const YAM_DATA = {
+      'อาทิตย์': [
+        { time: 'ยามเช้า', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามสาย', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามใกล้เที่ยง', desc: 'ได้ปานะโภชนัง ดีนัก', good: true },
+        { time: 'ยามเที่ยง', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false },
+        { time: 'ยามบ่าย', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false },
+        { time: 'ยามบ่ายเย็น', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามใกล้ค่ำ', desc: 'ได้อุทธังราชา ดีนัก', good: true }
+      ],
+      'จันทร์': [
+        { time: 'ยามเช้า', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false },
+        { time: 'ยามสาย', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false },
+        { time: 'ยามใกล้เที่ยง', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามเที่ยง', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามบ่าย', desc: 'ได้ทักขิณัง ดี', good: true },
+        { time: 'ยามเย็น', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false },
+        { time: 'ยามใกล้ค่ำ', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false },
+        { time: 'ยามค่ำ', desc: 'ได้อโธหินัง ไม่ดี', good: false }
+      ],
+      'อังคาร': [
+        { time: 'ยามเช้า', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามสาย', desc: 'ได้ไชยะลาภัง ดีนัก', good: true },
+        { time: 'ยามใกล้เที่ยง', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false },
+        { time: 'ยามเที่ยง', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false },
+        { time: 'ยามบ่าย', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามเย็น', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามใกล้ค่ำ', desc: 'ได้ไชยะลาภัง ดีนัก', good: true },
+        { time: 'ยามค่ำ', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false }
+      ],
+      'พุธ': [
+        { time: 'ยามเช้า', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false },
+        { time: 'ยามสาย', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false },
+        { time: 'ยามใกล้เที่ยง', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามเที่ยง', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามบ่าย', desc: 'ได้ทักขิณัง ดี', good: true },
+        { time: 'ยามเย็น', desc: 'ได้มรณังภาเว ไม่ดี', good: false },
+        { time: 'ยามใกล้ค่ำ', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false },
+        { time: 'ยามค่ำ', desc: 'ได้อโธหินัง ไม่ดี', good: false }
+      ],
+      'พฤหัสบดี': [
+        { time: 'ยามเช้า', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false },
+        { time: 'ยามสาย', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามใกล้เที่ยง', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามเที่ยง', desc: 'ได้ไชยะลาภัง ดีนัก', good: true },
+        { time: 'ยามบ่าย', desc: 'ได้มรณังภาเว ไม่ดี', good: false },
+        { time: 'ยามบ่ายเย็น', desc: 'ได้มัชฌิมะนัง ไม่ดี', good: false },
+        { time: 'ยามใกล้ค่ำ', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามค่ำ', desc: 'ได้อุทธังราชา ดีนัก', good: true }
+      ],
+      'ศุกร์': [
+        { time: 'ยามเช้า', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามสาย', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามใกล้เที่ยง', desc: 'ได้ทักขิณัง ไม่ดี', good: false },
+        { time: 'ยามเที่ยง', desc: 'ได้มรณังภาเว ไม่ดี', good: false },
+        { time: 'ยามบ่าย', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false },
+        { time: 'ยามบ่ายเย็น', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามใกล้ค่ำ', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามค่ำ', desc: 'ได้ไชยะลาภัง ดีนัก', good: true }
+      ],
+      'เสาร์': [
+        { time: 'ยามเช้า', desc: 'ได้ปานะโภชะนัง ดีนัก', good: true },
+        { time: 'ยามสาย', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามใกล้เที่ยง', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามเที่ยง', desc: 'ได้อโธหินัง ไม่ดี', good: false },
+        { time: 'ยามบ่าย', desc: 'ได้อุทธังราชา ดีนัก', good: true },
+        { time: 'ยามบ่ายเย็น', desc: 'ได้ปานะโภชะนัง ดีนัก', good: true },
+        { time: 'ยามใกล้ค่ำ', desc: 'ได้ตัณหาภาเว ไม่ดี', good: false },
+        { time: 'ยามค่ำ', desc: 'ได้มัชฌิมะณัง ไม่ดี', good: false }
+      ]
+    };
+
+    // =========================================================================
+    // LIVE RENDERERS (Inline instant updates)
+    // =========================================================================
+    function renderMonthPreview() {
+      const g = document.getElementById('g').value;
+      const d = MONTH_DATA[g];
+      if (!d) return;
+
+      document.getElementById('monthLiveResult').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-slate-400">ชื่อเดือนล้านนา</div>
+            <div class="font-serif-thai text-base font-bold text-gold-300">${d.title}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-400/30">
+            เดือน${d.thaiMonth}
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+          <div class="rounded-lg bg-rose-500/10 border border-rose-400/25 p-2.5">
+            <div class="text-rose-300/80 text-[11px]">วันเสียประจำเดือน</div>
+            <div class="font-semibold text-rose-200 mt-0.5">${d.waste}</div>
+          </div>
+          <div class="rounded-lg bg-amber-500/10 border border-amber-400/25 p-2.5">
+            <div class="text-amber-300/80 text-[11px]">วันจม</div>
+            <div class="font-semibold text-amber-200 mt-0.5">${d.jom}</div>
+          </div>
+          <div class="rounded-lg bg-emerald-500/10 border border-emerald-400/25 p-2.5">
+            <div class="text-emerald-300/80 text-[11px]">วันฟู (วันดี)</div>
+            <div class="font-semibold text-emerald-200 mt-0.5">${d.fu}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLunarPreview() {
+      const g2 = document.getElementById('g2').value;
+      const d = LUNAR_DATA[g2];
+      if (!d) return;
+
+      const boxClass = d.good
+        ? 'border-emerald-400/35 bg-emerald-500/10'
+        : 'border-rose-400/35 bg-rose-500/10';
+      const badgeClass = d.good
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+        : 'bg-rose-500/20 text-rose-300 border-rose-400/40';
+
+      document.getElementById('lunarLiveResult').innerHTML = `
+        <div class="rounded-xl border ${boxClass} p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-300">ผลคำทำนายดิถี <strong class="text-white">${g2}</strong></span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}">${d.title}</span>
+          </div>
+          <div class="font-serif-thai text-base sm:text-lg font-bold text-white">
+            “${d.text}”
+          </div>
+        </div>
+      `;
+    }
+
+    function renderYamPreview() {
+      const g3 = document.getElementById('g3').value;
+      const slots = YAM_DATA[g3] || [];
+
+      document.getElementById('yamLiveResult').innerHTML = slots.map(slot => `
+        <div class="rounded-xl border p-3.5 transition-all ${slot.good
+          ? 'bg-emerald-500/10 border-emerald-400/35 shadow-sm shadow-emerald-500/10'
+          : 'bg-obsidian-950/65 border-white/10'
+        }">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold ${slot.good ? 'text-gold-300' : 'text-slate-400'}">${slot.time}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${slot.good
+          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+          : 'bg-rose-500/15 text-rose-300 border border-rose-400/25'
+        }">
+              ${slot.good ? 'ยามดี' : 'ไม่ดี'}
+            </span>
+          </div>
+          <div class="text-sm font-medium ${slot.good ? 'text-white' : 'text-slate-400'}">
+            ${slot.desc}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // BUTTON ACTIONS (SweetAlert2 Popups + Inline Sync)
+    // =========================================================================
+    function wasteday() {
+      const g = document.getElementById('g').value;
+      const d = MONTH_DATA[g];
+      renderMonthPreview();
+      if (!d || typeof Swal === 'undefined') return;
+
+      Swal.fire({
+        position: 'center',
+        icon: 'success',
+        title: d.title,
+        customClass: { popup: 'sacred-swal' },
+        html:
+          `<div class="text-left space-y-1.5 mt-2 bg-black/30 p-3.5 rounded-xl border border-yellow-500/20">` +
+          `<div><span class="text-rose-300 font-semibold">วันเสีย:</span> ${d.waste}</div>` +
+          `<div><span class="text-sky-300 font-semibold">เทียบเดือน:</span> เป็นเดือน ${d.thaiMonth}</div>` +
+          `<div><span class="text-slate-300 font-semibold">เดือนสากล:</span> ${d.intl}</div>` +
+          `<div><span class="text-amber-300 font-semibold">วันจม:</span> ${d.jom}</div>` +
+          `<div><span class="text-emerald-300 font-semibold">วันฟู:</span> ${d.fu}</div>` +
+          `</div>`,
+        showCloseButton: false,
+        showCancelButton: false,
+        focusConfirm: true,
+        confirmButtonText: 'ปิด',
+      });
+    }
+
+    function goup() {
+      const g2 = document.getElementById('g2').value;
+      const d = LUNAR_DATA[g2];
+      renderLunarPreview();
+      if (!d || typeof Swal === 'undefined') return;
+
+      Swal.fire({
+        position: 'center',
+        icon: d.good ? 'success' : 'error',
+        title: d.title,
+        text: d.text,
+        customClass: { popup: 'sacred-swal' },
+        showConfirmButton: true,
+        confirmButtonText: 'ปิด',
+      });
+    }
+
+    function day() {
+      const g3 = document.getElementById('g3').value;
+      const slots = YAM_DATA[g3] || [];
+      renderYamPreview();
+      if (!slots.length || typeof Swal === 'undefined') return;
+
+      const htmlLines = slots.map(s =>
+        s.good
+          ? `<div class="text-emerald-300 font-semibold">✦ ${s.time} — ${s.desc}</div>`
+          : `<div class="text-slate-400">• ${s.time} — ${s.desc}</div>`
+      ).join('');
+
+      Swal.fire({
+        title: 'ท่านได้เลือกวัน: ' + g3,
+        icon: 'info',
+        customClass: { popup: 'sacred-swal' },
+        html: `<div class="text-left space-y-1.5 mt-2 bg-black/30 p-3.5 rounded-xl border border-yellow-500/20">${htmlLines}</div>`,
+        showCloseButton: false,
+        showCancelButton: false,
+        focusConfirm: true,
+        confirmButtonText: 'ปิด',
+      });
+    }
+
+    // Event Listeners for instant live updates
+    document.getElementById('g').addEventListener('change', renderMonthPreview);
+    document.getElementById('g2').addEventListener('change', renderLunarPreview);
+    document.getElementById('g3').addEventListener('change', renderYamPreview);
+
+    // Bootstrap
+    renderMonthPreview();
+    renderLunarPreview();
+    renderYamPreview();
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+
+</html>
