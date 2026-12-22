@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css" />
 
   <!-- Stylesheet ของเดิม (กันแคชด้วย timestamp ตอนรัน) -->
-  <link id="appStyle" rel="stylesheet" href="/patitinlanla/style.css?v=2027.2" />
+  <link id="appStyle" rel="stylesheet" href="/patitinlanla/style.css?v=2027.3" />
 
   <style>
     :root {
@@ -145,7 +145,7 @@
       }
     }
 
-    /* Mobile App OTA Update Bar (สไตล์แถบโหลดอัปเดตด้านบน) */
+    /* Mobile App OTA Update Bar */
     #otaUpdater {
       display: none;
       position: fixed;
@@ -269,6 +269,71 @@
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
+
+    /* Smart Install Banner (Android Prompt / iOS Guide) */
+    #installBanner {
+      display: none;
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      z-index: 9998;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      align-items: center;
+      gap: 12px;
+    }
+
+    #installBanner img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    #installBanner .install-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    #installBanner .install-text strong {
+      display: block;
+      font-size: 13px;
+      color: #fbbf24;
+      margin-bottom: 2px;
+    }
+
+    #installBtn {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #installClose {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 
@@ -293,6 +358,17 @@
       <span id="otaStatus">เตรียมตรวจสอบแพ็กเกจ...</span>
       <span id="otaTime"></span>
     </div>
+  </div>
+
+  <!-- แบนเนอร์ชวนปักหมุดหน้าจอโฮม (Android กดติดตั้งได้ / iOS บอกวิธี) -->
+  <div id="installBanner" role="region" aria-label="ติดตั้งแอปลงหน้าจอ">
+    <img src="/patitinlanla/img/logo.jpg" alt="มื้อจั๋นวันดี" />
+    <div class="install-text">
+      <strong>มื้อจั๋นวันดี</strong>
+      <span id="installDesc">เพิ่มแอปไว้หน้าจอหลักเพื่อเปิดใช้งานเร็วขึ้น</span>
+    </div>
+    <button id="installBtn" type="button">ติดตั้ง</button>
+    <button id="installClose" type="button" aria-label="ปิด">×</button>
   </div>
 
   <ion-app>
@@ -473,6 +549,55 @@
         }, 60);
       } else {
         localStorage.setItem("app_version", CURRENT_VERSION);
+      }
+
+      // 6. Smart Install Banner (เฉพาะกรณีเปิดผ่าน Browser ไม่ใช่โหมด Standalone)
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      const banner = document.getElementById("installBanner");
+      const installBtn = document.getElementById("installBtn");
+      const installDesc = document.getElementById("installDesc");
+      const installClose = document.getElementById("installClose");
+      const dismissed = sessionStorage.getItem("install_dismissed");
+      let deferredPrompt = null;
+
+      if (!isStandalone && !dismissed && banner) {
+        const ua = navigator.userAgent || "";
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (installDesc) installDesc.textContent = "แตะติดตั้งเพื่อปักหมุดลงหน้าจอหลัก";
+          if (installBtn) installBtn.style.display = "inline-block";
+          banner.style.display = "flex";
+        });
+
+        if (isIOS) {
+          if (installDesc) {
+            installDesc.textContent = 'กดปุ่มแชร์ (↑) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';
+          }
+          if (installBtn) installBtn.style.display = "none";
+          banner.style.display = "flex";
+        }
+
+        if (installBtn) {
+          installBtn.addEventListener("click", async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            banner.style.display = "none";
+          });
+        }
+
+        if (installClose) {
+          installClose.addEventListener("click", () => {
+            sessionStorage.setItem("install_dismissed", "1");
+            banner.style.display = "none";
+          });
+        }
       }
     })();
   </script>
