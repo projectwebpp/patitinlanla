@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ปฏิทินล้านนา ฉบับพร้อมใช้</title>
   <!-- MS APP -->
   <meta name="msapplication-TileColor" content="#ffffff">
@@ -11,7 +11,7 @@
 
   <!-- APPLE APP -->
   <meta name="apple-mobile-web-app-title" content="มื้อจั๋นวันดี">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-transparent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
 
@@ -42,6 +42,49 @@
   <script nomodule src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css" />
   <link rel="stylesheet" href="/patitinlanla/style.css" />
+
+  <style>
+    /* ปรับแต่ง Tab Bar ให้เหมือน Native App และแสดงครบ 5 เมนูบนมือถือ */
+    ion-tab-bar {
+      --background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      /* รองรับ Safe Area (ขีดดำด้านล่าง iPhone) */
+      padding-bottom: env(safe-area-inset-bottom);
+      height: calc(60px + env(safe-area-inset-bottom));
+    }
+
+    ion-tab-button {
+      --padding-start: 2px;
+      --padding-end: 2px;
+      --color: #6b7280;
+      --color-selected: #b45309; /* สีส้มทองล้านนา ปรับเปลี่ยนได้ */
+      max-width: 100%;
+    }
+
+    ion-tab-button ion-icon {
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+
+    ion-tab-button ion-label {
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    /* ป้องกัน iframe ล้นขอบ */
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
 </head>
 
 <body>
@@ -51,49 +94,49 @@
   <ion-app>
     <ion-tabs>
       <ion-tab tab="Home">
-        <iframe height="100%" src="/patitinlanla/home.html"></iframe>
+        <iframe src="/patitinlanla/home.html"></iframe>
       </ion-tab>
 
       <ion-tab tab="work">
-        <iframe height="100%" src="https://script.google.com/macros/s/AKfycbxaeTW9YBAz9qdux8hKbw3W6JwQYgStv-AZGH3qTzRtKjYVqvtXHOl0HHUc37qO82-u/exec"></iframe>
+        <iframe src="https://script.google.com/macros/s/AKfycbxaeTW9YBAz9qdux8hKbw3W6JwQYgStv-AZGH3qTzRtKjYVqvtXHOl0HHUc37qO82-u/exec"></iframe>
       </ion-tab>
 
       <ion-tab tab="online">
-        <iframe height="100%" src="https://script.google.com/macros/s/AKfycbwf-JVUIxBW69uZVaR84WI5b5jw0zokj6bnm-3LVRMUG7-4Xc2eOH7miPcPVOe4QO5Ksw/exec"></iframe>
+        <iframe src="https://script.google.com/macros/s/AKfycbwf-JVUIxBW69uZVaR84WI5b5jw0zokj6bnm-3LVRMUG7-4Xc2eOH7miPcPVOe4QO5Ksw/exec"></iframe>
       </ion-tab>
 
       <ion-tab tab="ncheck">
-        <iframe height="100%" src="/patitinlanla/checkday.html"></iframe>
+        <iframe src="/patitinlanla/checkday.html"></iframe>
       </ion-tab>
 
       <ion-tab tab="phrommachat">
-        <iframe height="100%" src="/patitinlanla/phrommachat.html"></iframe>
+        <iframe src="/patitinlanla/phrommachat.html"></iframe>
       </ion-tab>
 
       <ion-tab-bar slot="bottom">
         <ion-tab-button tab="Home">
-          <ion-label>หน้าหลัก</ion-label>
           <ion-icon name="home-outline"></ion-icon>
+          <ion-label>หน้าหลัก</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="work">
-          <ion-label>ดูฤกษ์งามยามดี</ion-label>
           <ion-icon name="calendar-outline"></ion-icon>
+          <ion-label>ดูฤกษ์ดี</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="online">
-          <ion-label>ดูวันดีวันเสีย</ion-label>
           <ion-icon name="planet-outline"></ion-icon>
+          <ion-label>วันดี/เสีย</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="ncheck">
-          <ion-label>เกณฑ์พิจารณาเลือกวัน</ion-label>
           <ion-icon name="create-outline"></ion-icon>
+          <ion-label>เลือกวัน</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="phrommachat">
-          <ion-label>ตำราพรหมชาติ</ion-label>
           <ion-icon name="book-outline"></ion-icon>
+          <ion-label>พรหมชาติ</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
