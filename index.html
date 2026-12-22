@@ -21,31 +21,17 @@
   <link rel="apple-touch-icon" sizes="152x152" href="/patitinlanla/img/logo.jpg">
   <link rel="apple-touch-icon" sizes="167x167" href="/patitinlanla/img/logo.jpg">
 
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 621px) and (device-height: 1104px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-
   <!-- FAVICON -->
   <link rel="icon" type="image/jpg" sizes="96x96" href="/patitinlanla/img/logo.jpg">
-  <link rel="icon" type="image/jpg" sizes="32x32" href="/patitinlanla/img/logo.jpg">
-  <link rel="icon" type="image/jpg" sizes="16x16" href="/patitinlanla/img/logo.jpg">
   <link rel="shortcut icon" type="image/x-icon" href="/patitinlanla/img/logo.jpg">
-  <link rel="icon" type="image/x-icon" href="/patitinlanla/img/logo.jpg">
 
   <!-- Ionic Core -->
   <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"></script>
   <script nomodule src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css" />
 
-  <!-- Stylesheet ของเดิม (ใส่ query v=2027.1 ทะลุแคช) -->
-  <link id="appStyle" rel="stylesheet" href="/patitinlanla/style.css?v=2027.1" />
+  <!-- Stylesheet ของเดิม (กันแคชด้วย timestamp ตอนรัน) -->
+  <link id="appStyle" rel="stylesheet" href="/patitinlanla/style.css?v=2027.2" />
 
   <style>
     :root {
@@ -158,20 +144,6 @@
       }
     }
 
-    @media (max-width: 360px) {
-      ion-tab-bar.glass-2027 {
-        left: 8px !important;
-        right: 8px !important;
-        height: 62px !important;
-      }
-      ion-tab-bar.glass-2027 ion-tab-button ion-icon {
-        font-size: 19px;
-      }
-      ion-tab-bar.glass-2027 ion-tab-button ion-label {
-        font-size: 9.5px;
-      }
-    }
-
     /* Popup แจ้งเตือนอัปเดต */
     #updatePopup {
       display: none;
@@ -233,7 +205,7 @@
       <div class="icon">✨</div>
       <h3 id="updateTitle">อัปเดตหน้าแอปเวอร์ชันใหม่</h3>
       <p id="updateTimeText"></p>
-      <p class="status">กำลังรีเฟรชอัตโนมัติใน <span id="countdown">3</span> วินาที...</p>
+      <p class="status">กำลังล้างแคชและรีเฟรชใน <span id="countdown">3</span> วินาที...</p>
     </div>
   </div>
 
@@ -290,26 +262,32 @@
 
   <script>
     (function () {
-      const CURRENT_VERSION = "2027.1"; // เปลี่ยนเลขนี้ทุกครั้งที่อัปเดตหน้าเว็บ
+      const CURRENT_VERSION = "2027.2";
       const stamp = Date.now();
 
-      // 1. เติม cache-busting ให้ iframe ภายในโดเมน (เว้น Google Apps Script เพื่อไม่ให้พัง)
+      // อัปเดตลิงก์ style.css ให้สดเสมอ
+      const styleLink = document.getElementById("appStyle");
+      if (styleLink) {
+        styleLink.href = `/patitinlanla/style.css?v=${CURRENT_VERSION}&t=${stamp}`;
+      }
+
+      // เติม cache-busting ให้ iframe ภายในโดเมน
       document.querySelectorAll("iframe[data-src]").forEach((frame) => {
         const raw = frame.dataset.src;
         if (raw.startsWith("/patitinlanla/")) {
           const sep = raw.includes("?") ? "&" : "?";
-          frame.src = `${raw}${sep}v=${CURRENT_VERSION}`;
+          frame.src = `${raw}${sep}v=${CURRENT_VERSION}&t=${stamp}`;
         } else {
           frame.src = raw;
         }
       });
 
-      // 2. โหลด script.js แบบกันแคช
+      // โหลด script.js แบบกันแคช
       const appScript = document.createElement("script");
-      appScript.src = `/patitinlanla/script.js?v=${CURRENT_VERSION}`;
+      appScript.src = `/patitinlanla/script.js?v=${CURRENT_VERSION}&t=${stamp}`;
       document.body.appendChild(appScript);
 
-      // 3. สลับไอคอน outline / solid เมื่อเปลี่ยนแท็บ
+      // สลับไอคอน outline / solid เมื่อเปลี่ยนแท็บ
       const tabs = document.getElementById("mainTabs");
       if (tabs) {
         tabs.addEventListener("ionTabsDidChange", (e) => {
@@ -326,7 +304,20 @@
         });
       }
 
-      // 4. ตรวจเวอร์ชัน -> แสดง Popup datenow -> รีเฟรชอัตโนมัติ (กันลูปด้วย sessionStorage)
+      async function clearClientCaches() {
+        try {
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+        } catch (_) {}
+      }
+
+      // ตรวจเวอร์ชัน -> แสดง Popup datenow -> ล้าง SW/Cache -> รีเฟรช
       const savedVersion = localStorage.getItem("app_version");
       const alreadyReloaded = sessionStorage.getItem("reloaded_" + CURRENT_VERSION);
 
@@ -351,11 +342,12 @@
         }
 
         let sec = 3;
-        const timer = setInterval(() => {
+        const timer = setInterval(async () => {
           sec--;
           if (countdownEl) countdownEl.textContent = sec;
           if (sec <= 0) {
             clearInterval(timer);
+            await clearClientCaches();
             localStorage.setItem("app_version", CURRENT_VERSION);
             sessionStorage.setItem("reloaded_" + CURRENT_VERSION, "1");
 
