@@ -359,6 +359,135 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+
+    /* Guideline Modal (iOS Add to Home Screen) */
+    #iosGuideModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    #iosGuideModal.is-open {
+      display: flex;
+      animation: guideFadeIn 0.25s ease forwards;
+    }
+
+    @keyframes guideFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .guide-sheet {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 26px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+      animation: guideSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes guideSlideUp {
+      from { transform: translateY(32px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .guide-header h4 {
+      margin: 0;
+      font-size: 16px;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-close {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .guide-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.35;
+      transition: all 0.25s ease;
+    }
+
+    .guide-step.is-active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.5);
+      transform: scale(1.02);
+    }
+
+    .guide-step-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fbbf24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .guide-pointer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .guide-pointer ion-icon {
+      font-size: 24px;
+      animation: bounceDown 1s ease-in-out infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
   </style>
 </head>
 
@@ -402,6 +531,41 @@
       <span>ติดตั้ง</span>
     </button>
     <button id="installClose" type="button" aria-label="ปิด">×</button>
+  </div>
+
+  <!-- แผ่นคู่มือเคลื่อนไหวสำหรับ iOS Safari -->
+  <div id="iosGuideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-sheet">
+      <div class="guide-header">
+        <h4 id="guideTitle">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          <span>วิธีเพิ่มแอปลงหน้าจอโฮม</span>
+        </h4>
+        <button id="guideCloseBtn" class="guide-close" type="button" aria-label="ปิด">×</button>
+      </div>
+
+      <div class="guide-steps">
+        <div class="guide-step is-active" data-step="0">
+          <div class="guide-step-icon"><ion-icon name="share-outline"></ion-icon></div>
+          <div><strong>1. กดปุ่มแชร์</strong> ที่แถบเมนูด้านล่างของ Safari</div>
+        </div>
+
+        <div class="guide-step" data-step="1">
+          <div class="guide-step-icon"><ion-icon name="add-circle-outline"></ion-icon></div>
+          <div><strong>2. เลื่อนลงและเลือก</strong> "เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</div>
+        </div>
+
+        <div class="guide-step" data-step="2">
+          <div class="guide-step-icon"><ion-icon name="checkmark-done-outline"></ion-icon></div>
+          <div><strong>3. กด "เพิ่ม" (Add)</strong> มุมขวาบนเพื่อใช้งานแบบเต็มจอ</div>
+        </div>
+      </div>
+
+      <div class="guide-pointer">
+        <span>แตะปุ่มแชร์ด้านล่างตรงนี้</span>
+        <ion-icon name="arrow-down-outline"></ion-icon>
+      </div>
+    </div>
   </div>
 
   <ion-app>
@@ -588,7 +752,7 @@
         localStorage.setItem("app_version", CURRENT_VERSION);
       }
 
-      // 6. Smart Install Banner (เฉพาะกรณีเปิดผ่าน Browser ไม่ใช่โหมด Standalone)
+      // 6. Smart Install Banner + Animated Guideline สำหรับ iOS
       const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
@@ -597,8 +761,39 @@
       const iosShareIcon = document.getElementById("iosShareIcon");
       const installDesc = document.getElementById("installDesc");
       const installClose = document.getElementById("installClose");
+      const iosGuideModal = document.getElementById("iosGuideModal");
+      const guideCloseBtn = document.getElementById("guideCloseBtn");
+      const guideSteps = Array.from(document.querySelectorAll(".guide-step"));
       const dismissed = sessionStorage.getItem("install_dismissed");
       let deferredPrompt = null;
+      let guideTimer = null;
+
+      function openIosGuide() {
+        if (!iosGuideModal) return;
+        iosGuideModal.classList.add("is-open");
+        let idx = 0;
+        guideSteps.forEach((el, i) => el.classList.toggle("is-active", i === 0));
+        clearInterval(guideTimer);
+        guideTimer = setInterval(() => {
+          idx = (idx + 1) % guideSteps.length;
+          guideSteps.forEach((el, i) => {
+            el.classList.toggle("is-active", i === idx);
+          });
+        }, 1800);
+      }
+
+      function closeIosGuide() {
+        if (!iosGuideModal) return;
+        iosGuideModal.classList.remove("is-open");
+        clearInterval(guideTimer);
+      }
+
+      if (guideCloseBtn) guideCloseBtn.addEventListener("click", closeIosGuide);
+      if (iosGuideModal) {
+        iosGuideModal.addEventListener("click", (e) => {
+          if (e.target === iosGuideModal) closeIosGuide();
+        });
+      }
 
       if (!isStandalone && !dismissed && banner) {
         const ua = navigator.userAgent || "";
@@ -608,27 +803,36 @@
           e.preventDefault();
           deferredPrompt = e;
           if (installDesc) installDesc.textContent = "แตะติดตั้งเพื่อปักหมุดลงหน้าจอหลัก";
-          if (installBtn) installBtn.style.display = "inline-flex";
+          if (installBtn) {
+            installBtn.style.display = "inline-flex";
+            installBtn.innerHTML = '<ion-icon name="download-outline"></ion-icon><span>ติดตั้ง</span>';
+          }
           if (iosShareIcon) iosShareIcon.style.display = "none";
           banner.style.display = "flex";
         });
 
         if (isIOS) {
           if (installDesc) {
-            installDesc.textContent = 'กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';
+            installDesc.textContent = "แตะเพื่อดูวิธีเพิ่มลงหน้าจอโฮม (3 ขั้นตอน)";
           }
-          if (installBtn) installBtn.style.display = "none";
+          if (installBtn) {
+            installBtn.style.display = "inline-flex";
+            installBtn.innerHTML = '<ion-icon name="help-circle-outline"></ion-icon><span>ดูวิธี</span>';
+          }
           if (iosShareIcon) iosShareIcon.style.display = "inline-flex";
           banner.style.display = "flex";
         }
 
         if (installBtn) {
           installBtn.addEventListener("click", async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            banner.style.display = "none";
+            if (deferredPrompt) {
+              deferredPrompt.prompt();
+              await deferredPrompt.userChoice;
+              deferredPrompt = null;
+              banner.style.display = "none";
+            } else {
+              openIosGuide();
+            }
           });
         }
 
