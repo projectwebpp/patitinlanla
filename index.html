@@ -20,23 +20,9 @@
   <link rel="apple-touch-icon" sizes="152x152" href="/patitinlanla/img/logo.jpg">
   <link rel="apple-touch-icon" sizes="167x167" href="/patitinlanla/img/logo.jpg">
 
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 621px) and (device-height: 1104px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-  <link href="/patitinlanla/img/logo.jpg" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-
   <!-- FAVICON -->
   <link rel="icon" type="image/jpg" sizes="96x96" href="/patitinlanla/img/logo.jpg">
-  <link rel="icon" type="image/jpg" sizes="32x32" href="/patitinlanla/img/logo.jpg">
-  <link rel="icon" type="image/jpg" sizes="16x16" href="/patitinlanla/img/logo.jpg">
   <link rel="shortcut icon" type="image/x-icon" href="/patitinlanla/img/logo.jpg">
-  <link rel="icon" type="image/x-icon" href="/patitinlanla/img/logo.jpg">
 
   <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"></script>
   <script nomodule src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"></script>
@@ -44,45 +30,132 @@
   <link rel="stylesheet" href="/patitinlanla/style.css" />
 
   <style>
-    /* ปรับแต่ง Tab Bar ให้เหมือน Native App และแสดงครบ 5 เมนูบนมือถือ */
-    ion-tab-bar {
-      --background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(0, 0, 0, 0.08);
-      /* รองรับ Safe Area (ขีดดำด้านล่าง iPhone) */
-      padding-bottom: env(safe-area-inset-bottom);
-      height: calc(60px + env(safe-area-inset-bottom));
+    :root {
+      --lanna-gold: #b45309;
+      --lanna-gold-light: #fef3c7;
+      --tab-bg: rgba(255, 255, 255, 0.78);
+      --tab-border: rgba(255, 255, 255, 0.65);
     }
 
-    ion-tab-button {
-      --padding-start: 2px;
-      --padding-end: 2px;
-      --color: #6b7280;
-      --color-selected: #b45309; /* สีส้มทองล้านนา ปรับเปลี่ยนได้ */
-      max-width: 100%;
+    /* พื้นหลังหลักและการเว้นระยะไม่ให้เนื้อหาถูกบัง */
+    ion-content, ion-tab {
+      background: #f8fafc;
     }
 
-    ion-tab-button ion-icon {
-      font-size: 22px;
-      margin-bottom: 2px;
-    }
-
-    ion-tab-button ion-label {
-      font-size: 11px;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin: 0;
-    }
-
-    /* ป้องกัน iframe ล้นขอบ */
     iframe {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
+      /* เว้นขอบล่างเล็กน้อยเผื่อเนื้อหาด้านล่างสุดของ iframe */
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      background: transparent;
+    }
+
+    /* 2027 Floating Glass Pill Tab Bar */
+    ion-tab-bar {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      height: 66px;
+      border-radius: 33px;
+      --background: var(--tab-bg);
+      background: var(--tab-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--tab-border);
+      box-shadow:
+        0 12px 32px rgba(15, 23, 42, 0.12),
+        0 2px 6px rgba(15, 23, 42, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      padding: 0 6px;
+      z-index: 1000;
+    }
+
+    /* ปุ่มแท็บ */
+    ion-tab-button {
+      --background: transparent;
+      --background-focused: transparent;
+      --color: #64748b;
+      --color-selected: var(--lanna-gold);
+      --padding-start: 2px;
+      --padding-end: 2px;
+      --ripple-color: rgba(180, 83, 9, 0.12);
+      position: relative;
+      height: 54px;
+      margin: auto 2px;
+      border-radius: 27px;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* แคปซูลไฮไลต์ตอนถูกเลือก */
+    ion-tab-button.tab-selected {
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.9), rgba(253, 230, 138, 0.55));
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.12);
+    }
+
+    /* ไอคอน */
+    ion-tab-button ion-icon {
+      font-size: 21px;
+      margin-bottom: 2px;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    ion-tab-button.tab-selected ion-icon {
+      transform: translateY(-2px) scale(1.12);
+    }
+
+    /* ข้อความใต้ไอคอน */
+    ion-tab-button ion-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+      transition: all 0.25s ease;
+    }
+
+    ion-tab-button.tab-selected ion-label {
+      font-weight: 700;
+      color: var(--lanna-gold);
+    }
+
+    /* รองรับ Dark Mode อัตโนมัติ */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --tab-bg: rgba(24, 24, 27, 0.78);
+        --tab-border: rgba(255, 255, 255, 0.14);
+      }
+      ion-tab-button {
+        --color: #a1a1aa;
+        --color-selected: #fbbf24;
+      }
+      ion-tab-button.tab-selected {
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(180, 83, 9, 0.18));
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      }
+      ion-tab-button.tab-selected ion-label {
+        color: #fbbf24;
+      }
+    }
+
+    /* สำหรับหน้าจอมือถือขนาดเล็กมาก (<= 360px) */
+    @media (max-width: 360px) {
+      ion-tab-bar {
+        left: 8px;
+        right: 8px;
+        height: 62px;
+      }
+      ion-tab-button ion-icon {
+        font-size: 19px;
+      }
+      ion-tab-button ion-label {
+        font-size: 9.5px;
+      }
     }
   </style>
 </head>
@@ -91,8 +164,9 @@
   <div class="loader">
     <img src="/patitinlanla/img/loading.gif" alt="กำลังโหลด..." />
   </div>
+
   <ion-app>
-    <ion-tabs>
+    <ion-tabs id="mainTabs">
       <ion-tab tab="Home">
         <iframe src="/patitinlanla/home.html"></iframe>
       </ion-tab>
@@ -114,34 +188,51 @@
       </ion-tab>
 
       <ion-tab-bar slot="bottom">
-        <ion-tab-button tab="Home">
-          <ion-icon name="home-outline"></ion-icon>
+        <ion-tab-button tab="Home" data-icon-outline="home-outline" data-icon-solid="home">
+          <ion-icon name="home"></ion-icon>
           <ion-label>หน้าหลัก</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="work">
+        <ion-tab-button tab="work" data-icon-outline="calendar-outline" data-icon-solid="calendar">
           <ion-icon name="calendar-outline"></ion-icon>
           <ion-label>ดูฤกษ์ดี</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="online">
+        <ion-tab-button tab="online" data-icon-outline="planet-outline" data-icon-solid="planet">
           <ion-icon name="planet-outline"></ion-icon>
           <ion-label>วันดี/เสีย</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="ncheck">
+        <ion-tab-button tab="ncheck" data-icon-outline="create-outline" data-icon-solid="create">
           <ion-icon name="create-outline"></ion-icon>
           <ion-label>เลือกวัน</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="phrommachat">
+        <ion-tab-button tab="phrommachat" data-icon-outline="book-outline" data-icon-solid="book">
           <ion-icon name="book-outline"></ion-icon>
           <ion-label>พรหมชาติ</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
   </ion-app>
+
   <script src="/patitinlanla/script.js"></script>
+  <script>
+    // สลับไอคอนระหว่างแบบเส้น (outline) กับแบบทึบ (solid) อัตโนมัติเมื่อเปลี่ยนแท็บ
+    const tabs = document.getElementById('mainTabs');
+    tabs.addEventListener('ionTabsDidChange', (e) => {
+      const activeTab = e.detail.tab;
+      document.querySelectorAll('ion-tab-button').forEach((btn) => {
+        const icon = btn.querySelector('ion-icon');
+        if (!icon) return;
+        const isSelected = btn.getAttribute('tab') === activeTab;
+        icon.setAttribute(
+          'name',
+          isSelected ? btn.dataset.iconSolid : btn.dataset.iconOutline
+        );
+      });
+    });
+  </script>
 </body>
 
 </html>
